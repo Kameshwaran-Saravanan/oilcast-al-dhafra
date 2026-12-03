@@ -1,0 +1,3 @@
+# Downloaded satellite images and ocean data are large: keep them out of Git.
+*
+!.gitignore

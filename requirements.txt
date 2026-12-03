@@ -1,0 +1,31 @@
+# Satellite images
+earthengine-api
+
+# Image and map processing
+numpy
+scikit-image
+xarray
+rasterio
+geopandas
+shapely
+netCDF4
+
+# Weather, ocean data and drift forecasting
+requests
+copernicusmarine
+opendrift
+
+# Dashboard
+streamlit
+folium
+streamlit-folium
+
+# Alerts
+python-telegram-bot
+
+# Settings (reads the .env file)
+python-dotenv
+
+# Charts for results
+matplotlib
+pandas
