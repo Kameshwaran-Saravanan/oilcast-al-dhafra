@@ -1,4 +1,4 @@
-# What already exists, and how SheenWatch is different
+# What already exists, and how OilCast is different
 
 *This is the "short note on anything that already exists" required for the 19 December submission. It is a draft: refine it as the project develops.*
 
@@ -21,7 +21,7 @@ The Ministry of Climate Change and Environment reported that the UAE's technical
 
 These studies focus on **detection accuracy**. None of them is an alert service for named local sites.
 
-## How SheenWatch is different
+## How OilCast is different
 
 We do not claim to be the first to detect oil from space. Our contribution is what happens **after** a detection, for **Al Dhafra specifically**:
 
@@ -32,4 +32,4 @@ We do not claim to be the first to detect oil from space. Our contribution is wh
 5. **Open and free to run.** It is built on free satellite data and open-source tools, so anyone can keep it running after the hackathon.
 6. **Tested on a real event.** We test it on the real October 2026 spill.
 
-SheenWatch is an open, local extra layer that sits alongside official monitoring. It does not replace it.
+OilCast is an open, local extra layer that sits alongside official monitoring. It does not replace it.

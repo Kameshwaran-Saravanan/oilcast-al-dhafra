@@ -1,4 +1,4 @@
-"""Shared settings for SheenWatch Al Dhafra."""
+"""Shared settings for OilCast Al Dhafra."""
 
 # Rough study box over the Al Dhafra coast and the Marawah reserve.
 # Format: (min longitude, min latitude, max longitude, max latitude).

@@ -1,1 +1,1 @@
-"""Detect step of SheenWatch (coming next)."""
+"""Detect step of OilCast (coming next)."""

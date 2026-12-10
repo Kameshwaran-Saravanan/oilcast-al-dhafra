@@ -1,1 +1,1 @@
-"""Forecast step of SheenWatch (coming next)."""
+"""Forecast step of OilCast (coming next)."""

@@ -1,6 +1,6 @@
 # Protection zones
 
-The areas SheenWatch checks oil forecasts against, saved as GeoJSON files:
+The areas OilCast checks oil forecasts against, saved as GeoJSON files:
 
 - Mirfa desalination intake area (approximate coastal zone)
 - Shuweihat desalination intake area (approximate coastal zone)

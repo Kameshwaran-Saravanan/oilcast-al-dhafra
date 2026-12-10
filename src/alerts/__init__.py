@@ -1,1 +1,1 @@
-"""Alerts step of SheenWatch (coming next)."""
+"""Alerts step of OilCast (coming next)."""

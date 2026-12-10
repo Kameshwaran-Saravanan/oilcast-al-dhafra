@@ -1,4 +1,4 @@
-# SheenWatch Al Dhafra
+# OilCast Al Dhafra
 
 **An early warning for oil sheens that threaten Al Dhafra's desalination water intakes and the Marawah Marine Biosphere Reserve.**
 
@@ -19,7 +19,7 @@ Ships and the oil industry work in these waters, so oil can leak into the sea. I
 
 Satellites can already see oil, but a satellite image only shows a dark patch on a map. It does not tell the people at a specific plant or reserve **whether the oil is heading their way, how soon it could arrive, or how sure we are**.
 
-## What SheenWatch does
+## What OilCast does
 
 Think of it as a **weather forecast for oil**:
 
@@ -84,7 +84,7 @@ Never commit your `.env` file or any keys.
 
 - Protection zones are **approximate areas**, not exact coordinates of critical infrastructure.
 - Every detection is a **possible** sheen until a person confirms it.
-- SheenWatch is an open, local extra layer. It does not replace official monitoring by UAE authorities.
+- OilCast is an open, local extra layer. It does not replace official monitoring by UAE authorities.
 
 ## Team
 
