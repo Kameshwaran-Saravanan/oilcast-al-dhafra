@@ -88,7 +88,7 @@ Never commit your `.env` file or any keys.
 
 ## Team
 
-- Asmita Pal (team lead)
+- Asmita Pal (team leader)
 - Kameshwaran Saravanan
 
 ## License
