@@ -30,7 +30,7 @@ Think of it as a **weather forecast for oil**:
 
 ## Progress
 
-- [ ] Load Sentinel-1 images for the Al Dhafra coast
+- [x] Load Sentinel-1 images for the Al Dhafra coast (see the [first look](docs/first-look.md))
 - [ ] Detect dark patches, with filters for wind, size and shape
 - [ ] Cross-check with SkyTruth Cerulean detections
 - [ ] Drift forecast (OpenDrift / OpenOil)
