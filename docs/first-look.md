@@ -62,7 +62,7 @@ On 24 October a broad dark band lies along the coast with some darker shapes ins
   </tr>
 </table>
 
-Before the reported spill, much of the sea is already very dark, and the red rule marks about as much area (173 and 180 km²) as on 21 October (119 km²). The most likely reason is low wind. With little wind the sea is smooth, and smooth water looks dark to radar just like oil does.
+Before the reported spill, much of the sea is already very dark, and the red rule marks as much area or more (173 and 180 km²) than on 21 October (119 km²). The most likely reason is low wind. With little wind the sea is smooth, and smooth water looks dark to radar just like oil does.
 
 > [!IMPORTANT]
 > **The main lesson:** the total red area does not tell spill days from calm days. The shape of a patch and the sea around it matter more.
