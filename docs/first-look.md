@@ -6,7 +6,7 @@
 > **At a glance**
 > - Sentinel-1 radar caught a 35 to 40 km slick-like dark streak on 21 October 2026, in the area where the leak was reported.
 > - A simple rule, "much darker than the sea around it", marks most of that streak.
-> - Calm days before the spill (15 and 18 October) get marked just as much, so a wind filter is essential.
+> - Calm days before the spill was reported (15 and 18 October) get marked as much or more, so a wind filter is essential.
 > - Next comes the wind filter, then the drift forecast.
 
 <table>
@@ -49,7 +49,7 @@ A long, sharp-edged dark streak in an otherwise rough sea is the typical look of
 
 On 24 October a broad dark band lies along the coast with some darker shapes inside it. On 30 October there are broken dark patches with sharp edges close to the Umm Al Quwain coast. Either could be oil drifting toward the shore, which fits the reports, or simply calm water near the coast. We cannot tell from these images alone.
 
-### 15 and 18 October: before the spill, and already full of "dark patches"
+### 15 and 18 October: before the spill was reported, and already full of "dark patches"
 
 <table>
   <tr>
@@ -110,8 +110,8 @@ The code is in [`src/detect/first_look.py`](../src/detect/first_look.py).
 |---|---|
 | 1. Add the wind filter (Open-Meteo, 3 to 12 m/s) | 11 to 13 Dec |
 | 2. Add simple shape rules (long and narrow, sharp edges) and mask the lagoons | 11 to 13 Dec |
-| 3. Compare with SkyTruth Cerulean and any official spill outline for 20 to 25 October | 16–19 Dec (with the tests on past spills) |
-| 4. Run the drift forecast (OpenDrift) from the 21 October streak and send a first alert | By 15 Dec (Milestone 3) |
+| 3. Run the drift forecast (OpenDrift) from the 21 October streak and send a first alert | By 15 Dec (Milestone 3) |
+| 4. Compare with SkyTruth Cerulean and any official spill outline for 20 to 25 October | 16 to 19 Dec (with the tests on past spills) |
 
 <details>
 <summary>All 11 satellite passes</summary>
