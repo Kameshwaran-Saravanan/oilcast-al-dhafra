@@ -110,7 +110,7 @@ The code is in [`src/detect/first_look.py`](../src/detect/first_look.py).
 |---|---|
 | 1. Add the wind filter (Open-Meteo, 3 to 12 m/s) | 11 to 13 Dec |
 | 2. Add simple shape rules (long and narrow, sharp edges) and mask the lagoons | 11 to 13 Dec |
-| 3. Compare with SkyTruth Cerulean and any official spill outline for 20 to 25 October | Not set yet |
+| 3. Compare with SkyTruth Cerulean and any official spill outline for 20 to 25 October | 16–19 Dec (with the tests on past spills) |
 | 4. Run the drift forecast (OpenDrift) from the 21 October streak and send a first alert | By 15 Dec (Milestone 3) |
 
 <details>
