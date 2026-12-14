@@ -139,7 +139,7 @@ def main():
     by_window = {h: zone_risk(result, zones, h) for h in RISK_WINDOWS_HOURS}
     rows = by_window[ALERT_HOURS]  # the alert uses this window
     probability = any_zone_share(result, zones, ALERT_HOURS)
-    level, reason_en, reason_ar = confidence(props["wind_class"], result["wind_only"])
+    level, reason_en, reason_ar, plain_en, plain_ar = confidence(props["wind_class"], result["wind_only"])
     table = risk_table_markdown(by_window)
     print(table)
     print(f"   any zone within {ALERT_HOURS} h: {probability:.0%}   confidence: {level} ({reason_en})")
@@ -160,12 +160,11 @@ def main():
     reached = [r for r in rows if r["share"] > 0]
     alert = {
         "label": event["label"], "label_ar": event["label_ar"], "start": result["times"][0],
-        "where_en": f"{props['length_km']:.0f} km streak, centre {c.y:.2f}°N {c.x:.2f}°E, about {km:.0f} km off {event['nearest_coast_en']}",
-        "where_ar": f"شريط بطول {props['length_km']:.0f} كم، مركزه {c.y:.2f}° شمالاً {c.x:.2f}° شرقاً، على بعد نحو {km:.0f} كم من ساحل {event['nearest_coast_ar']}",
-        "zones": [{"name": r["zone"], "name_ar": r["zone_ar"], "short": r["short"], "short_ar": r["short_ar"],
-                   "share": r["share"], "first_arrival": r["first_arrival"]}
-                  for r in sorted(reached, key=lambda r: r["first_arrival"])],
-        "probability": probability, "confidence": level, "reason_en": reason_en, "reason_ar": reason_ar,
+        "length_km": props["length_km"], "km_off": km,
+        "coast_en": event["nearest_coast_en"], "coast_ar": event["nearest_coast_ar"],
+        "zones": [{"name": r["zone"], "name_ar": r["zone_ar"], "share": r["share"], "first_arrival": r["first_arrival"]}
+                  for r in reached],
+        "confidence": level, "plain_en": plain_en, "plain_ar": plain_ar,
         "hours": ALERT_HOURS,
     }
     alert_id = f"{date}-sent-{dt.datetime.now(dt.timezone.utc):%Y%m%dT%H%MZ}"

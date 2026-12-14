@@ -1,13 +1,15 @@
-⚠️ TEST – past event, 21 Oct 2026: possible oil slick (OilCast)
-Where: 40 km streak, centre 25.77°N 55.64°E, about 14 km off Umm Al Quwain
-Zones at risk (72 h): Umm Al Quwain coast 56%; Naqa'a desalination area (approx.) <1%
-Earliest arrival: oil already at Umm Al Quwain coast; Naqa'a area from 23 Oct 19:14 UAE
-Probability: 56% of forecast oil reaches a zone
-Confidence: Low. Reason: light wind (ERA5 2-3 m/s); slick not yet confirmed by another source.
+⚠️ TEST – replay of a real spill on 21 Oct 2026
+Possible oil at sea: a long, thin patch of possible oil, about 40 km long, about 14 km off the Umm Al Quwain coast (see map).
+Areas at risk in the next 3 days:
+• Umm Al Quwain coast: LIKELY. About half of the oil could get there; some oil is already near the shore.
+• Naqa'a desalination area (approx.): UNLIKELY. Less than 1 in 100 parts of the oil could get there; first oil could arrive 23 Oct, about 7 pm UAE time.
+How sure are we: LOW. The wind was weak, which makes the satellite less reliable, and nobody has confirmed the oil yet.
+Tap Confirm if you can verify oil, or False alarm if not.
 
-⚠️ اختبار – حدث سابق، 21 أكتوبر 2026: بقعة زيت محتملة (أويل كاست)
-الموقع: شريط بطول 40 كم، مركزه 25.77° شمالاً 55.64° شرقاً، على بعد نحو 14 كم من ساحل أم القيوين
-المناطق المعرضة للخطر (72 ساعة): ساحل أم القيوين 56%؛ منطقة محطة تحلية النقعة (تقريبية) <1%
-أقرب وصول: الزيت موجود بالفعل عند ساحل أم القيوين؛ منطقة النقعة من 23 أكتوبر 19:14 بتوقيت الإمارات
-الاحتمال: 56% من الزيت المتوقع يصل إلى منطقة
-الثقة: منخفضة. السبب: رياح خفيفة (2-3 م/ث)؛ البقعة غير مؤكدة من مصدر آخر بعد.
+⚠️ اختبار – إعادة عرض لتسرّب حقيقي في 21 أكتوبر 2026
+زيت محتمل في البحر: بقعة طويلة ورفيعة طولها نحو 40 كم، على بعد نحو 14 كم من ساحل أم القيوين (انظر الخريطة).
+المناطق المهددة خلال 3 أيام:
+• ساحل أم القيوين: مرجّح. قد يصل نحو نصف الزيت إلى هناك؛ بعض الزيت قرب الشاطئ بالفعل.
+• منطقة محطة تحلية النقعة (تقريبية): غير مرجّح. قد يصل أقل من 1 من كل 100 جزء من الزيت إلى هناك؛ أول وصول 23 أكتوبر نحو 7 مساءً بتوقيت الإمارات.
+ما مدى تأكدنا: منخفض. كانت الرياح ضعيفة، وهذا يجعل صور القمر الصناعي أقل دقة، ولم يؤكد أحد وجود الزيت بعد.
+اضغط «تأكيد» إذا استطعت التحقق من وجود الزيت، أو «إنذار خاطئ» إذا لم تستطع.

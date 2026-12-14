@@ -21,6 +21,6 @@
  "probability_any_zone": 0.561,
  "confidence": "Low",
  "reason": "Reason: light wind (ERA5 2-3 m/s); slick not yet confirmed by another source.",
- "alert_id": "2026-10-21-sent-20261214T1128Z",
+ "alert_id": "2026-10-21-sent-20261214T1424Z",
  "alert_sent": true
 }

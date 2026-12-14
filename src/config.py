@@ -30,8 +30,8 @@ ALERT_HOURS = 72
 # Past events the core can replay end to end:  python src/run_core.py --event 2026-10-21
 EVENTS = {
     "2026-10-21": {
-        "label": "TEST – past event, 21 Oct 2026",
-        "label_ar": "اختبار – حدث سابق، 21 أكتوبر 2026",
+        "label": "TEST – replay of a real spill on 21 Oct 2026",
+        "label_ar": "اختبار – إعادة عرض لتسرّب حقيقي في 21 أكتوبر 2026",
         # Area of the radar image we look at (the October 2026 spill box from the first look)
         "scene_box": (55.2, 25.4, 56.0, 26.0),
         # Where to look for the main slick (around the streak seen on 21 Oct)

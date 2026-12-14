@@ -85,25 +85,36 @@ def confidence(wind_class, wind_only, confirmed_elsewhere=False):
       - ERA5 wind 2 to 3 m/s ("low"):           -> Low  (radar is less reliable in light wind)
       - forecast without ocean currents:        -> at most Medium
       - slick not confirmed by another source:  -> at most Medium
-    Returns (level, reason_en, reason_ar), the reason being one short line.
+    Returns (level, reason_en, reason_ar, plain_en, plain_ar):
+      reason_*  short technical reason (for reviewers, risk.md and summary.json)
+      plain_*   the same reason in everyday words (for the Telegram alert)
     """
     level = 2
-    reasons_en, reasons_ar = [], []
+    reasons_en, reasons_ar, plain_en, plain_ar = [], [], [], []
     if wind_class == "low":
         level = 0
         reasons_en.append("light wind (ERA5 2-3 m/s)")
         reasons_ar.append("رياح خفيفة (2-3 م/ث)")
+        plain_en.append("the wind was weak, which makes the satellite less reliable")
+        plain_ar.append("كانت الرياح ضعيفة، وهذا يجعل صور القمر الصناعي أقل دقة")
     if wind_only:
         level = min(level, 1)
         reasons_en.append("no ocean currents in the forecast")
         reasons_ar.append("التوقع بدون تيارات بحرية")
+        plain_en.append("the forecast does not include sea currents")
+        plain_ar.append("التوقع لا يشمل تيارات البحر")
     if not confirmed_elsewhere:
         level = min(level, 1)
         reasons_en.append("slick not yet confirmed by another source")
         reasons_ar.append("البقعة غير مؤكدة من مصدر آخر بعد")
+        plain_en.append("nobody has confirmed the oil yet")
+        plain_ar.append("لم يؤكد أحد وجود الزيت بعد")
     reason_en = ("Reason: " + "; ".join(reasons_en[:2]) + ".") if reasons_en else "Clear radar view with full forecast."
     reason_ar = ("السبب: " + "؛ ".join(reasons_ar[:2]) + ".") if reasons_ar else "رؤية رادارية واضحة وتوقع كامل."
-    return LEVELS[level], reason_en, reason_ar
+    # Plain words: "A, and B" / "A، وB"
+    plain_en = ", and ".join(plain_en[:2]) if plain_en else "the satellite view was clear and the forecast is complete"
+    plain_ar = "، و".join(plain_ar[:2]) if plain_ar else "صورة القمر الصناعي واضحة والتوقع كامل"
+    return LEVELS[level], reason_en, reason_ar, plain_en, plain_ar
 
 
 def risk_table_markdown(rows_by_window):

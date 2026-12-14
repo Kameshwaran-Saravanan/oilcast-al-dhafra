@@ -31,7 +31,6 @@ import requests
 from dotenv import dotenv_values
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from forecast.risk import pct  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 ENV_FILE = os.path.join(ROOT, ".env")
@@ -39,6 +38,7 @@ RESPONSES_CSV = os.path.join(ROOT, "evidence", "testing", "alert-responses.csv")
 TESTER_IDS = os.path.join(ROOT, "data", "raw", "tester_ids.json")
 UAE = dt.timezone(dt.timedelta(hours=4), "UAE")
 CAPTION_LIMIT = 1024  # Telegram's limit for a photo caption
+TEXT_LIMIT = 4096  # Telegram's limit for a text message
 
 
 # ---------------------------------------------------------------------------
@@ -115,63 +115,118 @@ def get_chat_id(wait_minutes=10):
 # ---------------------------------------------------------------------------
 # The alert text
 # ---------------------------------------------------------------------------
-def uae_time(when):
-    return when.astimezone(UAE).strftime("%d %b %H:%M")
-
-
 ARABIC_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر",
                  "نوفمبر", "ديسمبر"]
 
+# Plain levels for a zone, from the share of forecast oil that reaches it
+LIKELY_FROM = 0.30  # 30% or more  -> LIKELY
+POSSIBLE_FROM = 0.05  # 5% to 30%  -> POSSIBLE, under 5% -> UNLIKELY
+LEVEL_WORDS = {"LIKELY": "مرجّح", "POSSIBLE": "ممكن", "UNLIKELY": "غير مرجّح"}
+SURE_AR = {"High": "عالٍ", "Medium": "متوسط", "Low": "منخفض"}
 
-def uae_time_ar(when):
-    t = when.astimezone(UAE)
-    return f"{t.day} {ARABIC_MONTHS[t.month - 1]} {t:%H:%M}"
+# Everyday words for a share of the oil: (share, English, Arabic)
+SHARE_WORDS = [
+    (0.10, "about 1 in 10 parts of the oil", "نحو عُشر الزيت"),
+    (0.20, "about 1 in 5 parts of the oil", "نحو خُمس الزيت"),
+    (0.25, "about a quarter of the oil", "نحو ربع الزيت"),
+    (1 / 3, "about a third of the oil", "نحو ثلث الزيت"),
+    (0.50, "about half of the oil", "نحو نصف الزيت"),
+    (2 / 3, "about two thirds of the oil", "نحو ثلثي الزيت"),
+    (0.75, "about three quarters of the oil", "نحو ثلاثة أرباع الزيت"),
+    (0.95, "almost all of the oil", "معظم الزيت تقريباً"),
+]
+
+
+def zone_level(share):
+    if share >= LIKELY_FROM:
+        return "LIKELY"
+    return "POSSIBLE" if share >= POSSIBLE_FROM else "UNLIKELY"
+
+
+def share_words(share):
+    """A share of the oil in everyday words, in English and Arabic."""
+    if share < 0.01:
+        return "less than 1 in 100 parts of the oil", "أقل من 1 من كل 100 جزء من الزيت"
+    if share < 0.075:
+        n = round(share * 100)
+        return f"about {n} in 100 parts of the oil", f"نحو {n} من كل 100 جزء من الزيت"
+    _, en, ar = min(SHARE_WORDS, key=lambda w: abs(w[0] - share))
+    return en, ar
+
+
+def plain_time(when):
+    """'23 Oct, about 7 pm UAE time' and the Arabic version (rounded to the nearest hour)."""
+    t = when.astimezone(UAE) + dt.timedelta(minutes=30)
+    t = t.replace(minute=0, second=0, microsecond=0)
+    hour12 = t.hour % 12 or 12
+    en = f"{t.day} {t:%b}, about {hour12} {'am' if t.hour < 12 else 'pm'} UAE time"
+    if t.hour == 0:
+        part = "ليلاً"
+    elif t.hour < 12:
+        part = "صباحاً"
+    elif t.hour == 12:
+        part = "ظهراً"
+    else:
+        part = "مساءً"
+    ar = f"{t.day} {ARABIC_MONTHS[t.month - 1]} نحو {hour12} {part} بتوقيت الإمارات"
+    return en, ar
+
+
+def plain_period(hours):
+    """'3 days' / '3 أيام' when the window is whole days, otherwise hours."""
+    if hours % 24 == 0:
+        days = hours // 24
+        return (f"{days} days", f"{days} أيام") if days > 1 else ("1 day", "يوم واحد")
+    return f"{hours} hours", f"{hours} ساعة"
 
 
 def build_caption(alert):
     """
-    Short English + Arabic text (must fit Telegram's 1024-character photo caption).
+    Plain-words English + Arabic alert (must fit Telegram's 1024-character photo caption).
+    Everything comes from the results; nothing about the event is written in here.
     `alert` is a dict with:
-      label, label_ar, where_en, where_ar, start (image time), zones (list of {name, name_ar,
-      short, short_ar, share, first_arrival}), probability (0-1), confidence ("High"/"Medium"/"Low"),
-      reason_en, reason_ar, hours
+      label, label_ar, start (image time), length_km, km_off, coast_en, coast_ar,
+      zones (list of {name, name_ar, share, first_arrival}) for the alert window,
+      confidence ("High"/"Medium"/"Low"), plain_en, plain_ar (the reason in everyday words), hours
     """
-    conf_ar = {"High": "عالية", "Medium": "متوسطة", "Low": "منخفضة"}[alert["confidence"]]
-    at_risk = [z for z in alert["zones"] if z["share"] > 0]
-    already = [z for z in at_risk if z["first_arrival"] <= alert["start"]]  # touched at the image time
-    later = sorted([z for z in at_risk if z["first_arrival"] > alert["start"]], key=lambda z: z["first_arrival"])
+    period_en, period_ar = plain_period(alert["hours"])
+    length = max(5, round(alert["length_km"] / 5) * 5)  # "about 40 km"
+    off = round(alert["km_off"])
 
+    lines_en = [
+        f"⚠️ {alert['label']}",
+        f"Possible oil at sea: a long, thin patch of possible oil, about {length} km long, "
+        f"about {off} km off the {alert['coast_en']} coast (see map).",
+    ]
+    lines_ar = [
+        f"⚠️ {alert['label_ar']}",
+        f"زيت محتمل في البحر: بقعة طويلة ورفيعة طولها نحو {length} كم، "
+        f"على بعد نحو {off} كم من ساحل {alert['coast_ar']} (انظر الخريطة).",
+    ]
+
+    at_risk = sorted([z for z in alert["zones"] if z["share"] > 0], key=lambda z: -z["share"])
     if at_risk:
-        zones_en = "; ".join(f"{z['name']} {pct(z['share'])}" for z in at_risk)
-        zones_ar = "؛ ".join(f"{z['name_ar']} {pct(z['share'])}" for z in at_risk)
-        parts_en = [f"oil already at {z['short']}" for z in already]
-        parts_ar = [f"الزيت موجود بالفعل عند {z['short_ar']}" for z in already]
-        if later:
-            parts_en.append(f"{later[0]['short']} from {uae_time(later[0]['first_arrival'])} UAE")
-            parts_ar.append(f"{later[0]['short_ar']} من {uae_time_ar(later[0]['first_arrival'])} بتوقيت الإمارات")
-        first_en, first_ar = "; ".join(parts_en), "؛ ".join(parts_ar)
+        lines_en.append(f"Areas at risk in the next {period_en}:")
+        lines_ar.append(f"المناطق المهددة خلال {period_ar}:")
     else:
-        zones_en = f"none within {alert['hours']} h"
-        zones_ar = f"لا توجد خلال {alert['hours']} ساعة"
-        first_en = first_ar = "—"
+        lines_en.append(f"No protected area is expected to be reached in the next {period_en}.")
+        lines_ar.append(f"لا يُتوقع وصول الزيت إلى أي منطقة محمية خلال {period_ar} القادمة.")
+    for z in at_risk:
+        level = zone_level(z["share"])
+        amount_en, amount_ar = share_words(z["share"])
+        if z["first_arrival"] <= alert["start"]:  # oil already inside the zone at the image time
+            when_en, when_ar = "some oil is already near the shore", "بعض الزيت قرب الشاطئ بالفعل"
+        else:
+            t_en, t_ar = plain_time(z["first_arrival"])
+            when_en, when_ar = f"first oil could arrive {t_en}", f"أول وصول {t_ar}"
+        lines_en.append(f"• {z['name']}: {level}. {amount_en[0].upper() + amount_en[1:]} could get there; {when_en}.")
+        lines_ar.append(f"• {z['name_ar']}: {LEVEL_WORDS[level]}. قد يصل {amount_ar} إلى هناك؛ {when_ar}.")
 
-    english = (
-        f"⚠️ {alert['label']}: possible oil slick (OilCast)\n"
-        f"Where: {alert['where_en']}\n"
-        f"Zones at risk ({alert['hours']} h): {zones_en}\n"
-        f"Earliest arrival: {first_en}\n"
-        f"Probability: {alert['probability']:.0%} of forecast oil reaches a zone\n"
-        f"Confidence: {alert['confidence']}. {alert['reason_en']}"
-    )
-    arabic = (
-        f"⚠️ {alert['label_ar']}: بقعة زيت محتملة (أويل كاست)\n"
-        f"الموقع: {alert['where_ar']}\n"
-        f"المناطق المعرضة للخطر ({alert['hours']} ساعة): {zones_ar}\n"
-        f"أقرب وصول: {first_ar}\n"
-        f"الاحتمال: {alert['probability']:.0%} من الزيت المتوقع يصل إلى منطقة\n"
-        f"الثقة: {conf_ar}. {alert['reason_ar']}"
-    )
-    return english + "\n\n" + arabic
+    lines_en.append(f"How sure are we: {alert['confidence'].upper()}. {alert['plain_en'][0].upper() + alert['plain_en'][1:]}.")
+    lines_ar.append(f"ما مدى تأكدنا: {SURE_AR[alert['confidence']]}. {alert['plain_ar']}.")
+    lines_en.append("Tap Confirm if you can verify oil, or False alarm if not.")
+    lines_ar.append("اضغط «تأكيد» إذا استطعت التحقق من وجود الزيت، أو «إنذار خاطئ» إذا لم تستطع.")
+    return "\n".join(lines_en) + "\n\n" + "\n".join(lines_ar)
 
 
 def buttons(alert_id):
@@ -182,19 +237,33 @@ def buttons(alert_id):
 
 
 def send_alert(alert, map_path, alert_id, dry_run=False):
-    """Send the map with the caption and buttons. With dry_run, only print the text."""
+    """
+    Send the map, the alert text and the buttons. With dry_run, only print the text.
+
+    If the text fits in a photo caption (1024 characters) it is ONE message: the map
+    with the text and buttons under it. If it is longer (two languages in plain words
+    often are), it is TWO messages: the map with the title as its caption, then the
+    full text as a reply to the map, with the buttons (a text message can hold 4096).
+    """
     caption = build_caption(alert)
-    if len(caption) > CAPTION_LIMIT:
-        raise ValueError(f"Alert text is {len(caption)} characters; Telegram allows {CAPTION_LIMIT}. Shorten it.")
+    if len(caption) > TEXT_LIMIT:
+        raise ValueError(f"Alert text is {len(caption)} characters; Telegram allows {TEXT_LIMIT}. Shorten it.")
     token, chat_id = settings()
     if dry_run or not token or not chat_id:
         why = "dry run" if dry_run else "TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID missing in .env"
-        print(f"   NOT sent ({why}). The alert would read:\n")
+        layout = "one message" if len(caption) <= CAPTION_LIMIT else "map + reply with the text"
+        print(f"   NOT sent ({why}). {len(caption)} characters, sent as {layout}. The alert would read:\n")
         print(caption)
         return False
     with open(map_path, "rb") as picture:
-        call("sendPhoto", token, files={"photo": picture}, chat_id=chat_id, caption=caption,
-             reply_markup=buttons(alert_id))
+        if len(caption) <= CAPTION_LIMIT:
+            call("sendPhoto", token, files={"photo": picture}, chat_id=chat_id, caption=caption,
+                 reply_markup=buttons(alert_id))
+        else:
+            title = f"⚠️ {alert['label']}\n⚠️ {alert['label_ar']}"
+            photo = call("sendPhoto", token, files={"photo": picture}, chat_id=chat_id, caption=title)
+            call("sendMessage", token, chat_id=chat_id, text=caption, reply_markup=buttons(alert_id),
+                 reply_parameters=json.dumps({"message_id": photo["message_id"]}))
     print(f"   sent to Telegram (alert {alert_id})")
     return True
 

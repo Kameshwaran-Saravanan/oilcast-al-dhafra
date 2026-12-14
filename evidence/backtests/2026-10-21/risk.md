@@ -1,4 +1,4 @@
-# Risk table, TEST – past event, 21 Oct 2026
+# Risk table, TEST – replay of a real spill on 21 Oct 2026
 
 Model: OpenDrift OpenOil (GENERIC MEDIUM CRUDE, 2000 particles). Forcing: wind (ERA5) + currents (Open-Meteo marine surface currents (about 8 km grid)).
 
