@@ -9,21 +9,23 @@
 <img src="../evidence/backtests/2026-10-21/drift_map.png" width="720" alt="Map sent with the alert: 72 hour oil drift forecast, 21 October 2026">
 
 ```text
-⚠️ TEST – past event, 21 Oct 2026: possible oil slick (OilCast)
-Where: 40 km streak, centre 25.77°N 55.64°E, about 14 km off Umm Al Quwain
-Zones at risk (72 h): Umm Al Quwain coast 56%; Naqa'a desalination area (approx.) <1%
-Earliest arrival: oil already at Umm Al Quwain coast; Naqa'a area from 23 Oct 19:14 UAE
-Probability: 56% of forecast oil reaches a zone
-Confidence: Low. Reason: light wind (ERA5 2-3 m/s); slick not yet confirmed by another source.
+⚠️ TEST – replay of a real spill on 21 Oct 2026
+Possible oil at sea: a long, thin patch of possible oil, about 40 km long, about 14 km off the Umm Al Quwain coast (see map).
+Areas at risk in the next 3 days:
+• Umm Al Quwain coast: LIKELY. About half of the oil could get there; some oil is already near the shore.
+• Naqa'a desalination area (approx.): UNLIKELY. Less than 1 in 100 parts of the oil could get there; first oil could arrive 23 Oct, about 7 pm UAE time.
+How sure are we: LOW. The wind was weak, which makes the satellite less reliable, and nobody has confirmed the oil yet.
+Tap Confirm if you can verify oil, or False alarm if not.
 ```
 
 <div dir="rtl" lang="ar">
-⚠️ اختبار – حدث سابق، 21 أكتوبر 2026: بقعة زيت محتملة (أويل كاست)<br>
-الموقع: شريط بطول 40 كم، مركزه 25.77° شمالاً 55.64° شرقاً، على بعد نحو 14 كم من ساحل أم القيوين<br>
-المناطق المعرضة للخطر (72 ساعة): ساحل أم القيوين 56%؛ منطقة محطة تحلية النقعة (تقريبية) &lt;1%<br>
-أقرب وصول: الزيت موجود بالفعل عند ساحل أم القيوين؛ منطقة النقعة من 23 أكتوبر 19:14 بتوقيت الإمارات<br>
-الاحتمال: 56% من الزيت المتوقع يصل إلى منطقة<br>
-الثقة: منخفضة. السبب: رياح خفيفة (2-3 م/ث)؛ البقعة غير مؤكدة من مصدر آخر بعد.
+⚠️ اختبار – إعادة عرض لتسرّب حقيقي في 21 أكتوبر 2026<br>
+زيت محتمل في البحر: بقعة طويلة ورفيعة طولها نحو 40 كم، على بعد نحو 14 كم من ساحل أم القيوين (انظر الخريطة).<br>
+المناطق المهددة خلال 3 أيام:<br>
+• ساحل أم القيوين: مرجّح. قد يصل نحو نصف الزيت إلى هناك؛ بعض الزيت قرب الشاطئ بالفعل.<br>
+• منطقة محطة تحلية النقعة (تقريبية): غير مرجّح. قد يصل أقل من 1 من كل 100 جزء من الزيت إلى هناك؛ أول وصول 23 أكتوبر نحو 7 مساءً بتوقيت الإمارات.<br>
+ما مدى تأكدنا: منخفض. كانت الرياح ضعيفة، وهذا يجعل صور القمر الصناعي أقل دقة، ولم يؤكد أحد وجود الزيت بعد.<br>
+اضغط «تأكيد» إذا استطعت التحقق من وجود الزيت، أو «إنذار خاطئ» إذا لم تستطع.
 </div>
 
 Buttons under the alert:
@@ -93,7 +95,20 @@ The Umm Al Quwain coast zone shows "already at the image time" because the south
 
 #### 4. The alert
 
-This is the text that was sent with the map to the "OilCast test" Telegram group, with the buttons "✅ Confirm / تأكيد" and "❌ False alarm / إنذار خاطئ":
+The alert shown at the top (version 2) uses plain words for non-experts. `src/alerts/telegram_alert.py` writes it from the risk results each run, so nothing about the event is typed in by hand. It went to the "OilCast test" Telegram group as two messages: first the map, then the English and Arabic text as a reply, with the buttons "✅ Confirm / تأكيد" and "❌ False alarm / إنذار خاطئ". Both languages together are longer than the 1,024 characters Telegram allows under a photo. A shorter alert goes as one message.
+
+These rules turn the risk results into plain words:
+
+| In the alert | Comes from |
+|---|---|
+| "about 40 km long, about 14 km off the Umm Al Quwain coast" | Slick length 40.5 km, rounded to the nearest 5 km. The slick centre is at 25.77°N 55.64°E, 14 km from the nearest coastline. |
+| LIKELY / POSSIBLE / UNLIKELY | The share of particles reaching the zone within 72 h: 30% or more, 5 to 30%, or under 5%. Umm Al Quwain coast 56% (LIKELY), Naqa'a area under 1%, 6 of 2,000 particles (UNLIKELY). |
+| "about half", "less than 1 in 100" | The same share, said in words. |
+| "some oil is already near the shore" | Part of the slick lies inside the zone at the image time (0 h). |
+| "23 Oct, about 7 pm UAE time" | The first particle arrives at 23 Oct 19:14 UAE time, 61 h after the image, rounded to the nearest hour. |
+| "How sure are we: LOW" | ERA5 wind 2.0 m/s at the slick, in the 2 to 3 m/s "low confidence" band, and the slick not confirmed by another source. Technical reason: "light wind (ERA5 2-3 m/s); slick not yet confirmed by another source". |
+
+**Version 1** was the first, more technical alert, with coordinates, ERA5 wind and percentages. It is saved in [`evidence/testing/alert-v1.txt`](../evidence/testing/alert-v1.txt):
 
 ```text
 ⚠️ TEST – past event, 21 Oct 2026: possible oil slick (OilCast)
