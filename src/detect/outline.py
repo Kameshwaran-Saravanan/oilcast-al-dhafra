@@ -3,13 +3,14 @@ Turn the dark pixels of one pass into a slick outline (a polygon) and save it as
 
 1. Earth Engine turns the dark pixels inside a search box into polygons.
 2. Pieces less than about 300 m apart are joined (a long streak is often broken up).
-3. The biggest joined piece is "the main slick". Its outline is simplified a little.
+3. The biggest joined piece is "the main slick". Holes inside it are filled and
+   its outline is simplified a little.
 """
 import json
 import os
 
 import ee
-from shapely.geometry import mapping, shape
+from shapely.geometry import Polygon, mapping, shape
 from shapely.ops import unary_union
 
 JOIN_GAP_DEG = 0.003  # about 300 m: pieces closer than this are joined
@@ -29,7 +30,10 @@ def main_slick(patches, search_box, scale=50):
     joined = unary_union([p.buffer(JOIN_GAP_DEG) for p in pieces]).buffer(-JOIN_GAP_DEG)
     parts = list(joined.geoms) if joined.geom_type == "MultiPolygon" else [joined]
     biggest = max(parts, key=lambda p: p.area)
-    return biggest.simplify(SIMPLIFY_DEG)
+    # Fill holes: the darkest middle of a thick slick is often not marked
+    # (too dark for the radar to measure), but it is part of the slick.
+    filled = Polygon(biggest.exterior)
+    return filled.simplify(SIMPLIFY_DEG)
 
 
 def area_km2(polygon):

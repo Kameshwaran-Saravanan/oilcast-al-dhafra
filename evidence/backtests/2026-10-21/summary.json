@@ -1,0 +1,26 @@
+{
+ "event": "2026-10-21",
+ "image_time_utc": "2026-10-21T02:14",
+ "slick": {
+  "date": "2026-10-21",
+  "image_time_utc": "2026-10-21T02:14",
+  "satellite": "Sentinel-1D",
+  "rules": "lagoon mask; calm-sea check on a 4 km ring around the patch; ERA5 wind at its centre sets confidence",
+  "wind_era5_ms": 2.0,
+  "wind_class": "low",
+  "sea_background_db": -21.4,
+  "status": "possible slick, not confirmed",
+  "area_km2": 123.0,
+  "length_km": 40.5
+ },
+ "model": "OpenDrift OpenOil (GENERIC MEDIUM CRUDE, 2000 particles)",
+ "forcing": "wind (ERA5) + currents (Open-Meteo marine surface currents (about 8 km grid))",
+ "wind_only": false,
+ "alert_hours": 72,
+ "forecast_hours": 96,
+ "probability_any_zone": 0.561,
+ "confidence": "Low",
+ "reason": "Reason: light wind (ERA5 2-3 m/s); slick not yet confirmed by another source.",
+ "alert_id": "2026-10-21-sent-20261214T1128Z",
+ "alert_sent": true
+}
