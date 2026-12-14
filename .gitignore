@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# OilCast: particle tracks from the drift forecast (large, can be remade)
+data/forecasts/
