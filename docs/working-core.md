@@ -8,15 +8,15 @@
 
 <img src="../evidence/backtests/2026-10-21/drift_map.png" width="720" alt="Map sent with the alert: 72 hour oil drift forecast, 21 October 2026">
 
-```text
-⚠️ TEST – replay of a real spill on 21 Oct 2026
-Possible oil at sea: a long, thin patch of possible oil, about 40 km long, about 14 km off the Umm Al Quwain coast (see map).
-Areas at risk in the next 3 days:
-• Umm Al Quwain coast: LIKELY. About half of the oil could get there; some oil is already near the shore.
-• Naqa'a desalination area (approx.): UNLIKELY. Less than 1 in 100 parts of the oil could get there; first oil could arrive 23 Oct, about 7 pm UAE time.
-How sure are we: LOW. The wind was weak, which makes the satellite less reliable, and nobody has confirmed the oil yet.
+<div lang="en">
+⚠️ TEST – replay of a real spill on 21 Oct 2026<br>
+Possible oil at sea: a long, thin patch of possible oil, about 40 km long, about 14 km off the Umm Al Quwain coast (see map).<br>
+Areas at risk in the next 3 days:<br>
+• Umm Al Quwain coast: LIKELY. About half of the oil could get there; some oil is already near the shore.<br>
+• Naqa'a desalination area (approx.): UNLIKELY. Less than 1 in 100 parts of the oil could get there; first oil could arrive 23 Oct, about 7 pm UAE time.<br>
+How sure are we: LOW. The wind was weak, which makes the satellite less reliable, and nobody has confirmed the oil yet.<br>
 Tap Confirm if you can verify oil, or False alarm if not.
-```
+</div>
 
 <div dir="rtl" lang="ar">
 ⚠️ اختبار – إعادة عرض لتسرّب حقيقي في 21 أكتوبر 2026<br>
