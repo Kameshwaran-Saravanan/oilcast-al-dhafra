@@ -48,6 +48,7 @@ def zone_risk(result, zones, hours):
             first = times[first_step]
         rows.append({
             "zone": z["name"], "zone_ar": z.get("name_ar", z["name"]), "group": z.get("group", ""),
+            "short": z.get("short", z["name"]), "short_ar": z.get("short_ar", z.get("name_ar", z["name"])),
             "share": reached.sum() / n, "n_particles": int(reached.sum()),
             "first_arrival": first,
             "hours_to_arrival": None if first is None else round((first - start).total_seconds() / 3600, 1),
@@ -70,6 +71,11 @@ def any_zone_share(result, zones, hours):
     return hit.mean()
 
 
+def pct(share):
+    """A share as text: '<1%' when it is above zero but rounds to 0%."""
+    return "<1%" if 0 < share < 0.005 else f"{share:.0%}"
+
+
 LEVELS = ["Low", "Medium", "High"]
 
 
@@ -85,29 +91,40 @@ def confidence(wind_class, wind_only, confirmed_elsewhere=False):
     reasons_en, reasons_ar = [], []
     if wind_class == "low":
         level = 0
-        reasons_en.append("light wind (ERA5 ~2-3 m/s), so the radar view is less certain")
-        reasons_ar.append("الرياح خفيفة (2-3 م/ث تقريباً) فالرؤية الرادارية أقل يقيناً")
+        reasons_en.append("light wind (ERA5 2-3 m/s)")
+        reasons_ar.append("رياح خفيفة (2-3 م/ث)")
     if wind_only:
         level = min(level, 1)
-        reasons_en.append("forecast uses wind only, no ocean currents")
-        reasons_ar.append("التوقع يعتمد على الرياح فقط دون التيارات البحرية")
+        reasons_en.append("no ocean currents in the forecast")
+        reasons_ar.append("التوقع بدون تيارات بحرية")
     if not confirmed_elsewhere:
         level = min(level, 1)
         reasons_en.append("slick not yet confirmed by another source")
         reasons_ar.append("البقعة غير مؤكدة من مصدر آخر بعد")
-    reason_en = ("Because of " + "; ".join(reasons_en[:2]) + ".") if reasons_en else "Clear radar view with full forecast."
-    reason_ar = ("بسبب: " + "؛ ".join(reasons_ar[:2]) + ".") if reasons_ar else "رؤية رادارية واضحة وتوقع كامل."
+    reason_en = ("Reason: " + "; ".join(reasons_en[:2]) + ".") if reasons_en else "Clear radar view with full forecast."
+    reason_ar = ("السبب: " + "؛ ".join(reasons_ar[:2]) + ".") if reasons_ar else "رؤية رادارية واضحة وتوقع كامل."
     return LEVELS[level], reason_en, reason_ar
 
 
-def risk_table_markdown(rows, hours):
-    """The risk table as Markdown, times in UAE time (UTC+4)."""
+def risk_table_markdown(rows_by_window):
+    """
+    The risk table as Markdown, one row per zone and one column pair per window.
+    rows_by_window: {hours: zone_risk(...) rows}. Times are UAE time (UTC+4).
+    """
     import datetime as dt
     uae = dt.timezone(dt.timedelta(hours=4))
-    lines = [f"| Zone | Group | Share of oil reaching it within {hours} h | Earliest arrival (UAE time) | Hours after image |",
-             "|---|---|---|---|---|"]
-    for r in rows:
-        first = r["first_arrival"].astimezone(uae).strftime("%d %b %H:%M") if r["first_arrival"] else "not reached"
+    windows = sorted(rows_by_window)
+    header = "| Zone | Group | " + " | ".join(f"Share within {h} h (particles)" for h in windows) + " | Earliest arrival (UAE time) | Hours after image |"
+    lines = [header, "|" + "---|" * (len(windows) + 4)]
+    longest = rows_by_window[windows[-1]]
+    for k, r in enumerate(longest):
+        shares = " | ".join(f"{pct(rows_by_window[h][k]['share'])} ({rows_by_window[h][k]['n_particles']})" for h in windows)
+        if r["first_arrival"] is None:
+            first = "not reached"
+        elif r["hours_to_arrival"] == 0:
+            first = "already at the image time"
+        else:
+            first = r["first_arrival"].astimezone(uae).strftime("%d %b %H:%M")
         after = f"{r['hours_to_arrival']:g}" if r["hours_to_arrival"] is not None else "–"
-        lines.append(f"| {r['zone']} | {r['group']} | {r['share']:.0%} ({r['n_particles']} particles) | {first} | {after} |")
+        lines.append(f"| {r['zone']} | {r['group']} | {shares} | {first} | {after} |")
     return "\n".join(lines)

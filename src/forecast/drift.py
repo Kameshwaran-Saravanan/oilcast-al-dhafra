@@ -5,9 +5,12 @@ We drop a few thousand "particles" (small parcels of oil) inside the slick outli
 and let OpenDrift's OpenOil model move them with the wind and the ocean currents.
 
 - Wind:     10 m wind from the Open-Meteo historical API (ERA5), every hour, on a 0.25° grid.
-- Currents: Copernicus Marine global ocean currents, if COPERNICUSMARINE_SERVICE_USERNAME
-            and COPERNICUSMARINE_SERVICE_PASSWORD are set in .env. Otherwise the run is
-            WIND ONLY (the current is taken as zero) and the result says so.
+- Currents, the first one that works:
+    1. Copernicus Marine global ocean currents, if COPERNICUSMARINE_SERVICE_USERNAME
+       and COPERNICUSMARINE_SERVICE_PASSWORD are set in .env;
+    2. the free Open-Meteo marine API (hourly surface currents from a global
+       ocean model on a grid of about 8 km, including the tides);
+    3. none: the run is WIND ONLY (current taken as zero) and the result says so.
 - Oil moves at about 3% of the wind speed (the classic rule of thumb, which also
   covers the push from waves), plus the current, plus a little random spreading.
 - Particles that reach the coast stop there ("stranded").
@@ -24,6 +27,7 @@ import sys
 import warnings
 
 import numpy as np
+import requests
 from shapely.geometry import shape
 from shapely import contains_xy
 
@@ -42,6 +46,9 @@ OUTPUT_STEP_MIN = 60  # we keep one position per particle every hour
 FORCING_MARGIN_DEG = 1.0  # wind and current data cover the slick plus this margin
 OIL_TYPE = "GENERIC MEDIUM CRUDE"  # we do not know the real oil; a medium crude is a fair guess
 CURRENTS_DATASET = "cmems_mod_glo_phy-cur_anfc_0.083deg_PT6H-i"  # global currents, 1/12°, every 6 h
+OPEN_METEO_MARINE = "https://marine-api.open-meteo.com/v1/marine"
+CURRENTS_STEP_DEG = 0.1  # grid spacing for Open-Meteo currents (the model itself is about 0.08°)
+CURRENTS_MARGIN_DEG = 0.6  # currents cover the slick plus this margin (smaller than the wind box)
 RANDOM_SEED = 1  # same random numbers every run, so results can be repeated
 
 
@@ -83,6 +90,9 @@ def wind_netcdf(box, start, hours):
     """
     import xarray as xr
 
+    path = os.path.join(RAW_DIR, f"wind_era5_{start:%Y%m%d%H%M}_{hours}h_{box[0]:.2f}_{box[1]:.2f}.nc")
+    if os.path.exists(path):  # already downloaded for this start, length and box
+        return path
     points = wind.grid_points(box)
     end = start + dt.timedelta(hours=hours + 1)
     series = wind.hourly_wind(points, start.date().isoformat(), end.date().isoformat())
@@ -105,7 +115,6 @@ def wind_netcdf(box, start, hours):
                 "lon": ("lon", lons, {"standard_name": "longitude", "units": "degrees_east"})},
     )
     os.makedirs(RAW_DIR, exist_ok=True)
-    path = os.path.join(RAW_DIR, f"wind_era5_{start:%Y%m%d%H%M}.nc")
     ds.to_netcdf(path)
     return path
 
@@ -140,6 +149,59 @@ def currents_netcdf(box, start, hours):
         return None, f"Copernicus Marine download failed ({exc.__class__.__name__})"
 
 
+def open_meteo_currents_netcdf(box, start, hours):
+    """
+    Hourly surface currents from the free Open-Meteo marine API on a 0.1° grid,
+    saved as NetCDF for OpenDrift. Returns (path or None, message).
+    """
+    import xarray as xr
+
+    west, south, east, north = box
+    lons = np.round(np.arange(west, east + 1e-9, CURRENTS_STEP_DEG), 3)
+    lats = np.round(np.arange(south, north + 1e-9, CURRENTS_STEP_DEG), 3)
+    points = [(x, y) for y in lats for x in lons]
+    end = start + dt.timedelta(hours=hours + 1)
+    try:
+        answers = []
+        for i in range(0, len(points), 100):  # ask for 100 points at a time
+            chunk = points[i:i + 100]
+            response = requests.get(OPEN_METEO_MARINE, timeout=120, params={
+                "latitude": ",".join(str(y) for _, y in chunk),
+                "longitude": ",".join(str(x) for x, _ in chunk),
+                "start_date": start.date().isoformat(), "end_date": end.date().isoformat(),
+                "hourly": "ocean_current_velocity,ocean_current_direction",
+                "timezone": "UTC", "cell_selection": "sea",
+            })
+            response.raise_for_status()
+            answer = response.json()
+            answers.extend(answer if isinstance(answer, list) else [answer])
+    except (requests.RequestException, ValueError) as exc:
+        return None, f"Open-Meteo marine download failed ({exc.__class__.__name__})"
+
+    times = [dt.datetime.fromisoformat(t) for t in answers[0]["hourly"]["time"]]
+    u = np.zeros((len(times), len(lats), len(lons)))
+    v = np.zeros_like(u)
+    for k, one in enumerate(answers):
+        i, j = divmod(k, len(lons))
+        speed = np.array([np.nan if x is None else x for x in one["hourly"]["ocean_current_velocity"]]) / 3.6  # km/h -> m/s
+        towards = np.radians([np.nan if x is None else x for x in one["hourly"]["ocean_current_direction"]])
+        u[:, i, j] = np.nan_to_num(speed * np.sin(towards))  # direction is where the water flows TO
+        v[:, i, j] = np.nan_to_num(speed * np.cos(towards))
+
+    ds = xr.Dataset(
+        {"x_sea_water_velocity": (("time", "lat", "lon"), u, {"standard_name": "x_sea_water_velocity", "units": "m s-1"}),
+         "y_sea_water_velocity": (("time", "lat", "lon"), v, {"standard_name": "y_sea_water_velocity", "units": "m s-1"})},
+        coords={"time": times,
+                "lat": ("lat", lats, {"standard_name": "latitude", "units": "degrees_north"}),
+                "lon": ("lon", lons, {"standard_name": "longitude", "units": "degrees_east"})},
+    )
+    os.makedirs(RAW_DIR, exist_ok=True)
+    path = os.path.join(RAW_DIR, f"currents_openmeteo_{start:%Y%m%d%H%M}_{hours}h_{west:.2f}_{south:.2f}.nc")
+    if not os.path.exists(path):
+        ds.to_netcdf(path)
+    return path, "Open-Meteo marine surface currents (about 8 km grid)"
+
+
 # ---------------------------------------------------------------------------
 # The two ways to move the particles
 # ---------------------------------------------------------------------------
@@ -172,16 +234,17 @@ def run_opendrift(lons, lats, start, hours, wind_file, currents_file):
     return times, result.lon.values, result.lat.values
 
 
-def run_simple(lons, lats, start, hours, wind_file):
+def run_simple(lons, lats, start, hours, wind_file, currents_file=None):
     """
-    Fallback: current (zero here) + 3% of the wind + random spreading, one step
-    per hour. Particles that land on the coast stop there.
+    Fallback: current + 3% of the wind + random spreading, one step per hour.
+    Particles that land on the coast stop there.
     """
     import xarray as xr
     from roaring_landmask import RoaringLandmask
 
     land = RoaringLandmask.new()
     w = xr.open_dataset(wind_file)
+    c = xr.open_dataset(currents_file) if currents_file else None
     rng = np.random.default_rng(RANDOM_SEED)
     step_s = 3600
     n_steps = hours
@@ -195,6 +258,10 @@ def run_simple(lons, lats, start, hours, wind_file):
         here = w.interp(time=now, lon=xr.DataArray(lon[:, k]), lat=xr.DataArray(lat[:, k]), method="linear")
         u = WIND_DRIFT_FACTOR * np.nan_to_num(here.x_wind.values)
         v = WIND_DRIFT_FACTOR * np.nan_to_num(here.y_wind.values)
+        if c is not None and "x_sea_water_velocity" in c:  # Open-Meteo currents file
+            water = c.interp(time=now, lon=xr.DataArray(lon[:, k]), lat=xr.DataArray(lat[:, k]), method="linear")
+            u = u + np.nan_to_num(water.x_sea_water_velocity.values)
+            v = v + np.nan_to_num(water.y_sea_water_velocity.values)
         spread = np.sqrt(2 * HORIZONTAL_DIFFUSIVITY / step_s)  # random walk speed for the diffusivity
         u = u + rng.normal(0, spread, len(u))
         v = v + rng.normal(0, spread, len(v))
@@ -208,9 +275,10 @@ def run_simple(lons, lats, start, hours, wind_file):
     return times, lon, lat
 
 
-def forecast(outline_path, start, hours=FORECAST_HOURS):
+def forecast(outline_path, start, hours=FORECAST_HOURS, use_currents=True):
     """
     Run the whole forecast from a slick outline at a start time (UTC datetime).
+    With use_currents=False the run is wind only (useful for comparison).
 
     Returns a dict:
       times (list of UTC datetimes), lon / lat (particles x times, NaN once a particle
@@ -220,11 +288,20 @@ def forecast(outline_path, start, hours=FORECAST_HOURS):
     lons, lats = particles_in(outline)
     box = forcing_box(outline)
 
-    print(f"   wind: Open-Meteo ERA5, hourly, box {box}")
+    print(f"   wind: Open-Meteo ERA5, hourly, box {tuple(round(b, 2) for b in box)}")
     wind_file = wind_netcdf(box, start, hours)
-    currents_file, currents_note = currents_netcdf(box, start, hours)
+
+    currents_file, currents_note = None, "currents switched off for this run"
+    if use_currents:
+        currents_file, currents_note = currents_netcdf(box, start, hours)  # Copernicus Marine
+        if currents_file is None:
+            print(f"   Copernicus Marine: {currents_note}; trying Open-Meteo marine currents")
+            west, south, east, north = outline.bounds
+            m = CURRENTS_MARGIN_DEG
+            currents_file, note = open_meteo_currents_netcdf((west - m, south - m, east + m, north + m), start, hours)
+            currents_note = note if currents_file else f"{currents_note}; {note}"
     wind_only = currents_file is None
-    forcing = ("wind (ERA5) + currents (Copernicus Marine)" if not wind_only
+    forcing = (f"wind (ERA5) + currents ({currents_note})" if not wind_only
                else f"WIND ONLY (ERA5), currents set to zero: {currents_note}")
     print(f"   forcing: {forcing}")
 
@@ -235,11 +312,8 @@ def forecast(outline_path, start, hours=FORECAST_HOURS):
         model = f"OpenDrift OpenOil ({OIL_TYPE}, {N_PARTICLES} particles)"
     except Exception as exc:  # noqa: BLE001 - keep going with the simple model
         print(f"   OpenDrift failed ({exc.__class__.__name__}: {exc}); using the simple drift instead")
-        times, lon, lat = run_simple(lons, lats, start, hours, wind_file)
-        model = f"simple particle drift (3% of wind{'' if wind_only else ' + current'}), {N_PARTICLES} particles"
-        if not wind_only:
-            forcing += " (simple fallback ignores currents)"
-            wind_only = True
+        times, lon, lat = run_simple(lons, lats, start, hours, wind_file, currents_file)
+        model = f"simple particle drift (current + 3% of wind), {N_PARTICLES} particles"
     print(f"   model: {model}")
     return {"times": times, "lon": lon, "lat": lat, "model": model, "forcing": forcing,
             "wind_only": wind_only, "outline": outline, "start": start}
@@ -296,7 +370,11 @@ def save_map(result, zones, path, title, risk_rows=None):
                           edgecolor="#2a6aff" if not hit else "#d35400", linewidth=1.2)
         label = z["name"]
         if r is not None:
-            label += f"\n{r['share']:.0%} of oil" + (f", first {r['first_arrival_uae']}" if hit else "")
+            from forecast.risk import pct
+            label += f"\n{pct(r['share'])} of oil"
+            if hit:
+                uae = r["first_arrival"].astimezone(dt.timezone(dt.timedelta(hours=4)))
+                label += ", already there" if r["hours_to_arrival"] == 0 else f", from {uae:%d %b %H:%M} UAE"
         c = g.representative_point()
         ax.text(c.x, c.y, label, fontsize=7.5, ha="center", transform=ccrs.PlateCarree(),
                 bbox={"facecolor": "white", "alpha": 0.8, "edgecolor": "none", "pad": 1.5})

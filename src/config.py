@@ -20,14 +20,18 @@ MAX_WIND_MS = 12.0
 CALM_SEA_RADIUS_M = 4000
 CALM_SEA_DB = -27.0  # chosen from the October 2026 data, see evidence/backtests/wind-filter-oct2026.md
 
-# How far ahead the drift forecast runs, in hours.
-# Milestone 3 uses 48 h; the plan allows up to 72 h later.
-FORECAST_HOURS = 48
+# How far ahead the drift forecast runs, in hours. The risk table shows every
+# window in RISK_WINDOWS_HOURS; the alert uses ALERT_HOURS (72 h: the longest
+# window in our plan, and long enough to show the coast being reached).
+FORECAST_HOURS = 96
+RISK_WINDOWS_HOURS = (48, 72, 96)
+ALERT_HOURS = 72
 
 # Past events the core can replay end to end:  python src/run_core.py --event 2026-10-21
 EVENTS = {
     "2026-10-21": {
         "label": "TEST – past event, 21 Oct 2026",
+        "label_ar": "اختبار – حدث سابق، 21 أكتوبر 2026",
         # Area of the radar image we look at (the October 2026 spill box from the first look)
         "scene_box": (55.2, 25.4, 56.0, 26.0),
         # Where to look for the main slick (around the streak seen on 21 Oct)

@@ -6,6 +6,8 @@
    "properties": {
     "name": "Naqa'a desalination area (approx.)",
     "name_ar": "منطقة محطة تحلية النقعة (تقريبية)",
+    "short": "Naqa'a area",
+    "short_ar": "منطقة النقعة",
     "group": "test event",
     "note": "Broad coastal strip, about 5 km out to sea and 1 km inland, drawn by eye. Approximate only."
    },
@@ -42,6 +44,8 @@
    "properties": {
     "name": "Umm Al Quwain coast",
     "name_ar": "ساحل أم القيوين",
+    "short": "Umm Al Quwain coast",
+    "short_ar": "ساحل أم القيوين",
     "group": "test event",
     "note": "Broad coastal strip, about 5 km out to sea and 1 km inland, drawn by eye. Approximate only."
    },
@@ -90,6 +94,8 @@
    "properties": {
     "name": "Shuweihat coast",
     "name_ar": "ساحل الشويهات",
+    "short": "Shuweihat coast",
+    "short_ar": "ساحل الشويهات",
     "group": "Al Dhafra",
     "note": "Broad box drawn by eye. Approximate only, not an official boundary."
    },
@@ -126,6 +132,8 @@
    "properties": {
     "name": "Mirfa coast",
     "name_ar": "ساحل المرفأ",
+    "short": "Mirfa coast",
+    "short_ar": "ساحل المرفأ",
     "group": "Al Dhafra",
     "note": "Broad box drawn by eye. Approximate only, not an official boundary."
    },
@@ -162,6 +170,8 @@
    "properties": {
     "name": "Marawah reserve",
     "name_ar": "محمية مروح",
+    "short": "Marawah reserve",
+    "short_ar": "محمية مروح",
     "group": "Al Dhafra",
     "note": "Broad box drawn by eye around the reserve's islands. Not the official boundary (replace with Protected Planet / WDPA later)."
    },
