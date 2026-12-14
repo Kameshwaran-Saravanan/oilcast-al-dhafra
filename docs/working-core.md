@@ -33,6 +33,8 @@ Buttons under the alert:
 - ✅ Confirm / تأكيد
 - ❌ False alarm / إنذار خاطئ
 
+These buttons work in Telegram only. If you're on this page, tell us in the form which one you would tap.
+
 ---
 
 ## For reviewers: how it works
