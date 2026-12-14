@@ -4,7 +4,7 @@
 
 ## For testers: start here
 
-**Look only at this alert, then fill in this short form: https://docs.google.com/forms/d/e/1FAIpQLSfJkcuHVRmems0OHiDZKUcbB3ruxJsRgEQvFBuHjTrzhj1wBA/viewform — don't read further down until you've answered.**
+**Look only at this alert, then fill in this short form: https://docs.google.com/forms/d/e/1FAIpQLSf2E4g670h7oQH9cGKiXI-FyyhCCh1hF-BlTzFE3vxmPaqrmg/viewform — don't read further down until you've answered.**
 
 <img src="../evidence/backtests/2026-10-21/drift_map.png" width="720" alt="Map sent with the alert: 72 hour oil drift forecast, 21 October 2026">
 
