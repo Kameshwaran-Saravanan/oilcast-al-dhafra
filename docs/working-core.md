@@ -2,6 +2,37 @@
 
 **Milestone 3 · OilCast Al Dhafra · test event: the 21 October 2026 streak off Umm Al Quwain**
 
+## For testers: start here
+
+**Look only at this alert, then fill in the form. Don't read further down until you've answered.**
+
+<img src="../evidence/backtests/2026-10-21/drift_map.png" width="720" alt="Map sent with the alert: 72 hour oil drift forecast, 21 October 2026">
+
+```text
+⚠️ TEST – past event, 21 Oct 2026: possible oil slick (OilCast)
+Where: 40 km streak, centre 25.77°N 55.64°E, about 14 km off Umm Al Quwain
+Zones at risk (72 h): Umm Al Quwain coast 56%; Naqa'a desalination area (approx.) <1%
+Earliest arrival: oil already at Umm Al Quwain coast; Naqa'a area from 23 Oct 19:14 UAE
+Probability: 56% of forecast oil reaches a zone
+Confidence: Low. Reason: light wind (ERA5 2-3 m/s); slick not yet confirmed by another source.
+
+⚠️ اختبار – حدث سابق، 21 أكتوبر 2026: بقعة زيت محتملة (أويل كاست)
+الموقع: شريط بطول 40 كم، مركزه 25.77° شمالاً 55.64° شرقاً، على بعد نحو 14 كم من ساحل أم القيوين
+المناطق المعرضة للخطر (72 ساعة): ساحل أم القيوين 56%؛ منطقة محطة تحلية النقعة (تقريبية) <1%
+أقرب وصول: الزيت موجود بالفعل عند ساحل أم القيوين؛ منطقة النقعة من 23 أكتوبر 19:14 بتوقيت الإمارات
+الاحتمال: 56% من الزيت المتوقع يصل إلى منطقة
+الثقة: منخفضة. السبب: رياح خفيفة (2-3 م/ث)؛ البقعة غير مؤكدة من مصدر آخر بعد.
+```
+
+Buttons under the alert:
+
+- ✅ Confirm / تأكيد
+- ❌ False alarm / إنذار خاطئ
+
+---
+
+## For reviewers: how it works
+
 > [!NOTE]
 > **At a glance**
 > - One command runs the whole chain on a real past radar image. It spots the slick, forecasts its drift, checks the zones, and sends a bilingual Telegram alert with Confirm / False alarm buttons. The alert reached our test group.
@@ -12,7 +43,7 @@
 python src/run_core.py --event 2026-10-21
 ```
 
-## What works
+### What works
 
 | Step | What it does | Code |
 |---|---|---|
@@ -21,9 +52,9 @@ python src/run_core.py --event 2026-10-21
 | 3. Check who's at risk | For each zone, gives the share of particles that reach it within 48, 72 and 96 h, and the earliest arrival. | `src/forecast/risk.py`, `data/zones/zones.geojson` |
 | 4. Warn | Sends the map and a short English and Arabic alert to the Telegram group, with Confirm / False alarm buttons, and logs the taps without names. | `src/alerts/telegram_alert.py` |
 
-## The steps in more detail
+### The steps in more detail
 
-### 1. Spot
+#### 1. Spot
 
 The first look showed that "much darker than the sea around it" also marks calm water, lagoons and other look-alikes. So the core does this:
 
@@ -36,7 +67,7 @@ For 21 October the slick is **about 40 km long and 123 km²**. The sea around it
 
 **Why the first alert said "16 km" and now says "40 km".** The first version drew the outline only from pixels that passed every filter, square by square. One 25 km ERA5 square over the middle of the streak has 1.8 m/s, so that part was dropped, and only the 16 km north-eastern arm was left. Now the outline is the whole dark streak, about 40 km as on `docs/first-look.md`, and the calm-sea and wind checks judge that one patch as a whole. The alert, this page and the first look now agree.
 
-### 2. Forecast
+#### 2. Forecast
 
 - **Particles.** 2,000 particles start inside the outline at the image time and are followed for 96 hours.
 - **Wind.** Hourly ERA5 10 m wind comes from Open-Meteo. The oil moves at 3% of the wind speed, the usual rule of thumb.
@@ -44,7 +75,7 @@ For 21 October the slick is **about 40 km long and 123 km²**. The sea around it
 - **Oil.** It is treated as "generic medium crude", because we don't know the real oil. All oil stays at the surface, and particles that reach the coast stop there.
 - **The alert uses the 72 h results.** The risk table below also shows 48 h and 96 h.
 
-### 3. Risk
+#### 3. Risk
 
 | Zone | Group | Share within 48 h (particles) | Share within 72 h (particles) | Share within 96 h (particles) | Earliest arrival (UAE time) | Hours after image |
 |---|---|---|---|---|---|---|
@@ -58,7 +89,7 @@ The Umm Al Quwain coast zone shows "already at the image time" because the south
 
 **Confidence: Low.** The reason is light wind (ERA5 about 2 m/s, so the radar view is less certain) and a slick not yet confirmed by another source.
 
-### 4. The alert
+#### 4. The alert
 
 This is the text that was sent with the map to the "OilCast test" Telegram group, with the buttons "✅ Confirm / تأكيد" and "❌ False alarm / إنذار خاطئ":
 
@@ -78,15 +109,15 @@ Confidence: Low. Reason: light wind (ERA5 2-3 m/s); slick not yet confirmed by a
 الثقة: منخفضة. السبب: رياح خفيفة (2-3 م/ث)؛ البقعة غير مؤكدة من مصدر آخر بعد.
 ```
 
-Each button tap is saved to [`evidence/testing/alert-responses.csv`](../evidence/testing/alert-responses.csv) with the time, the alert ID, the answer and an anonymous tester number, without names.
+Each button tap is saved to [`evidence/testing/alert-responses.csv`](../evidence/testing/alert-responses.csv) (created after the first tester taps a button) with the time, the alert ID, the answer and an anonymous tester number, without names.
 
-## The map
+### The map
 
 <img src="../evidence/backtests/2026-10-21/drift_map.png" width="720" alt="72 hour drift forecast from the 21 October 2026 slick">
 
 The purple shape is the slick at 02:14 UTC on 21 October. The grey lines are particle tracks (every 10th) and the red dots are where the oil is after 72 hours. The orange shapes are approximate zones that the oil reaches. The line of red dots along the shore is oil that has stranded on the Umm Al Quwain coast.
 
-## Does the forecast match what happened?
+### Does the forecast match what happened?
 
 We compared the forecast with the next two radar passes, on 24 and 30 October, which show dark patches along the Umm Al Quwain coast. See [forecast vs radar](../evidence/backtests/forecast-vs-radar-oct2026.md).
 
@@ -98,7 +129,7 @@ We compared the forecast with the next two radar passes, on 24 and 30 October, w
 
 Wind + currents fits much better than wind only. It is still a rough match. Most forecast oil stays offshore, and the coastal dark patches may be partly calm water.
 
-## Honest limits
+### Honest limits
 
 - **The forecast uses the wind + currents run.** The currents come from Open-Meteo's global model on a grid of about 8 km, which is coarse near the coast and the lagoon. We have not compared it with Copernicus Marine, because there is no Copernicus Marine login yet. A wind-only run did not reach the coast, so the currents matter a lot.
 - **Light wind on 21 October.** ERA5 says about 2 m/s at the slick, below the textbook 3 m/s. We keep the slick because the radar shows a rough, brighter sea around it (-21.4 dB, against about -32 dB on the calm days), but we mark it low confidence. ERA5 is a 25 km grid and can miss local wind.
@@ -110,7 +141,7 @@ Wind + currents fits much better than wind only. It is still a rough match. Most
 - **Arabic text.** The Arabic alert was drafted with an AI tool and must be checked by a native speaker.
 - **Past events only.** ERA5 arrives about 5 days late. Live alerts will need forecast wind and currents.
 
-## How to run it
+### How to run it
 
 ```bash
 source .venv/bin/activate
@@ -132,9 +163,9 @@ python src/alerts/telegram_alert.py --get-chat-id
 
 It writes `TELEGRAM_CHAT_ID` into `.env`.
 
-Results go to `evidence/backtests/2026-10-21/`: the map (`drift_map.png`), the alert text (`alert.txt`), the risk table (`risk.md`) and a summary (`summary.json`).
+Results go to `evidence/backtests/2026-10-21/`: the map (`drift_map.png`, shown at the top and under "The map"), the alert text (`alert.txt`), the risk table (`risk.md`) and a summary (`summary.json`).
 
-## Who tested it
+### Who tested it
 
 *To be filled in by the team. Get consent first, and use no names: write "Tester 1", "Tester 2".*
 
@@ -143,7 +174,7 @@ Results go to `evidence/backtests/2026-10-21/`: the map (`drift_map.png`), the a
 | Tester 1 | | | | | | |
 | Tester 2 | | | | | | |
 
-Button taps are logged without names in [`evidence/testing/alert-responses.csv`](../evidence/testing/alert-responses.csv).
+Button taps are logged without names in [`evidence/testing/alert-responses.csv`](../evidence/testing/alert-responses.csv) (created after the first tester taps a button).
 
 ---
 
