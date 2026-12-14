@@ -24,10 +24,14 @@ import datetime as dt
 import json
 import os
 import re
+import sys
 import time
 
 import requests
 from dotenv import dotenv_values
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from forecast.risk import pct  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 ENV_FILE = os.path.join(ROOT, ".env")
@@ -115,37 +119,52 @@ def uae_time(when):
     return when.astimezone(UAE).strftime("%d %b %H:%M")
 
 
+ARABIC_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر",
+                 "نوفمبر", "ديسمبر"]
+
+
+def uae_time_ar(when):
+    t = when.astimezone(UAE)
+    return f"{t.day} {ARABIC_MONTHS[t.month - 1]} {t:%H:%M}"
+
+
 def build_caption(alert):
     """
-    Short English + Arabic text. `alert` is a dict with:
-      label, where_en, where_ar, zones (list of {name, name_ar, share, first_arrival}),
-      earliest (datetime or None), probability (0-1), confidence ("High"/"Medium"/"Low"),
+    Short English + Arabic text (must fit Telegram's 1024-character photo caption).
+    `alert` is a dict with:
+      label, label_ar, where_en, where_ar, start (image time), zones (list of {name, name_ar,
+      short, short_ar, share, first_arrival}), probability (0-1), confidence ("High"/"Medium"/"Low"),
       reason_en, reason_ar, hours
     """
     conf_ar = {"High": "عالية", "Medium": "متوسطة", "Low": "منخفضة"}[alert["confidence"]]
     at_risk = [z for z in alert["zones"] if z["share"] > 0]
+    already = [z for z in at_risk if z["first_arrival"] <= alert["start"]]  # touched at the image time
+    later = sorted([z for z in at_risk if z["first_arrival"] > alert["start"]], key=lambda z: z["first_arrival"])
+
     if at_risk:
-        zones_en = "; ".join(f"{z['name']} {z['share']:.0%}, from {uae_time(z['first_arrival'])}" for z in at_risk)
-        zones_ar = "؛ ".join(f"{z['name_ar']} {z['share']:.0%}، من {uae_time(z['first_arrival'])}" for z in at_risk)
-        first_en = uae_time(alert["earliest"]) + " UAE"
-        first_ar = uae_time(alert["earliest"]) + " بتوقيت الإمارات"
+        zones_en = "; ".join(f"{z['name']} {pct(z['share'])}" for z in at_risk)
+        zones_ar = "؛ ".join(f"{z['name_ar']} {pct(z['share'])}" for z in at_risk)
+        parts_en = [f"oil already at {z['short']}" for z in already]
+        parts_ar = [f"الزيت موجود بالفعل عند {z['short_ar']}" for z in already]
+        if later:
+            parts_en.append(f"{later[0]['short']} from {uae_time(later[0]['first_arrival'])} UAE")
+            parts_ar.append(f"{later[0]['short_ar']} من {uae_time_ar(later[0]['first_arrival'])} بتوقيت الإمارات")
+        first_en, first_ar = "; ".join(parts_en), "؛ ".join(parts_ar)
     else:
         zones_en = f"none within {alert['hours']} h"
         zones_ar = f"لا توجد خلال {alert['hours']} ساعة"
         first_en = first_ar = "—"
 
     english = (
-        f"⚠️ {alert['label']}\n"
-        f"OilCast: possible oil slick\n"
+        f"⚠️ {alert['label']}: possible oil slick (OilCast)\n"
         f"Where: {alert['where_en']}\n"
         f"Zones at risk ({alert['hours']} h): {zones_en}\n"
         f"Earliest arrival: {first_en}\n"
-        f"Probability: {alert['probability']:.0%} of the forecast oil reaches a zone\n"
+        f"Probability: {alert['probability']:.0%} of forecast oil reaches a zone\n"
         f"Confidence: {alert['confidence']}. {alert['reason_en']}"
     )
     arabic = (
-        f"⚠️ اختبار – حدث سابق، 21 أكتوبر 2026\n"
-        f"أويل كاست: بقعة زيت محتملة\n"
+        f"⚠️ {alert['label_ar']}: بقعة زيت محتملة (أويل كاست)\n"
         f"الموقع: {alert['where_ar']}\n"
         f"المناطق المعرضة للخطر ({alert['hours']} ساعة): {zones_ar}\n"
         f"أقرب وصول: {first_ar}\n"
