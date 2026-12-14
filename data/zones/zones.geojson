@@ -1,0 +1,198 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Naqa'a desalination area (approx.)",
+    "name_ar": "منطقة محطة تحلية النقعة (تقريبية)",
+    "group": "test event",
+    "note": "Broad coastal strip, about 5 km out to sea and 1 km inland, drawn by eye. Approximate only."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       55.81,
+       25.77
+      ],
+      [
+       55.85,
+       25.72
+      ],
+      [
+       55.7,
+       25.63
+      ],
+      [
+       55.68,
+       25.68
+      ],
+      [
+       55.81,
+       25.77
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Umm Al Quwain coast",
+    "name_ar": "ساحل أم القيوين",
+    "group": "test event",
+    "note": "Broad coastal strip, about 5 km out to sea and 1 km inland, drawn by eye. Approximate only."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       55.53,
+       25.64
+      ],
+      [
+       55.69,
+       25.69
+      ],
+      [
+       55.71,
+       25.64
+      ],
+      [
+       55.63,
+       25.6
+      ],
+      [
+       55.57,
+       25.59
+      ],
+      [
+       55.45,
+       25.41
+      ],
+      [
+       55.4,
+       25.45
+      ],
+      [
+       55.53,
+       25.64
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Shuweihat coast",
+    "name_ar": "ساحل الشويهات",
+    "group": "Al Dhafra",
+    "note": "Broad box drawn by eye. Approximate only, not an official boundary."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       52.3,
+       24.02
+      ],
+      [
+       52.7,
+       24.02
+      ],
+      [
+       52.7,
+       24.24
+      ],
+      [
+       52.3,
+       24.24
+      ],
+      [
+       52.3,
+       24.02
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Mirfa coast",
+    "name_ar": "ساحل المرفأ",
+    "group": "Al Dhafra",
+    "note": "Broad box drawn by eye. Approximate only, not an official boundary."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       53.3,
+       24.02
+      ],
+      [
+       53.65,
+       24.02
+      ],
+      [
+       53.65,
+       24.18
+      ],
+      [
+       53.3,
+       24.18
+      ],
+      [
+       53.3,
+       24.02
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Marawah reserve",
+    "name_ar": "محمية مروح",
+    "group": "Al Dhafra",
+    "note": "Broad box drawn by eye around the reserve's islands. Not the official boundary (replace with Protected Planet / WDPA later)."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       52.75,
+       24.18
+      ],
+      [
+       53.55,
+       24.18
+      ],
+      [
+       53.55,
+       24.55
+      ],
+      [
+       52.75,
+       24.55
+      ],
+      [
+       52.75,
+       24.18
+      ]
+     ]
+    ]
+   }
+  }
+ ],
+ "name": "OilCast protection zones (approximate)"
+}
