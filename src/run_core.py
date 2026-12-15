@@ -13,7 +13,8 @@ Steps:
              wind from ERA5 and ocean currents (Copernicus Marine or Open-Meteo marine)
 3. Risk:     share of oil reaching each zone within 48, 72 and 96 h, and the
              earliest arrival; the alert uses ALERT_HOURS (72 h)
-4. Warn:     map + English/Arabic Telegram alert with Confirm / False alarm buttons
+4. Warn:     map + English/Arabic Telegram alert (what to do, who to contact, next
+             satellite check) with "I can see oil" / "No oil seen" / "Can't check" buttons
 
 Outputs for the event go to evidence/backtests/<date>/.
 """
@@ -48,6 +49,26 @@ def km_to_coast(point, box):
     coast = list(cfeature.GSHHSFeature(scale="h").intersecting_geometries((west - 0.5, east + 0.5, south - 0.5, north + 0.5)))
     degrees = min(g.boundary.distance(point) for g in coast)
     return degrees * 111.32 * math.cos(math.radians(point.y))  # roughly: 1° ≈ 100 km here
+
+
+def next_pass(outline, after):
+    """
+    Time (UTC) of the next Sentinel-1 image that covers the slick after `after`,
+    from the Earth Engine catalogue. None if Earth Engine is not reachable.
+    """
+    try:
+        import ee
+
+        from detect.detector import find_images
+        ee.Initialize(project=os.getenv("EE_PROJECT"))
+        spot = ee.Geometry.Point([outline.centroid.x, outline.centroid.y])
+        start = after + dt.timedelta(hours=1)
+        images = find_images(spot, start.strftime("%Y-%m-%dT%H:%M:%S"), str((after + dt.timedelta(days=14)).date()))
+        first = images.sort("system:time_start").first().get("system:time_start").getInfo()
+        return dt.datetime.fromtimestamp(first / 1000, dt.timezone.utc)
+    except Exception as error:  # no Earth Engine: leave the line out of the alert
+        print(f"   next satellite pass not found ({type(error).__name__})")
+        return None
 
 
 # ---------------------------------------------------------------------------
@@ -166,7 +187,10 @@ def main():
                   for r in reached],
         "confidence": level, "plain_en": plain_en, "plain_ar": plain_ar,
         "hours": ALERT_HOURS,
+        "next_pass": next_pass(outline, result["times"][0]),
     }
+    if alert["next_pass"]:
+        print(f"   next Sentinel-1 pass over the slick: {alert['next_pass']:%d %b %H:%M} UTC")
     alert_id = f"{date}-sent-{dt.datetime.now(dt.timezone.utc):%Y%m%dT%H%MZ}"
     with open(os.path.join(out_dir, "alert.txt"), "w", encoding="utf-8") as f:
         f.write(build_caption(alert) + "\n")
@@ -179,6 +203,7 @@ def main():
         "alert_hours": ALERT_HOURS, "forecast_hours": FORECAST_HOURS,
         "probability_any_zone": round(float(probability), 3), "confidence": level, "reason": reason_en,
         "alert_id": alert_id, "alert_sent": sent,
+        "next_pass_utc": alert["next_pass"].isoformat() if alert["next_pass"] else None,
     }
     with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1, ensure_ascii=False)

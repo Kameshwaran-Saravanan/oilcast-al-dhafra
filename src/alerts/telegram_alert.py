@@ -1,5 +1,6 @@
 """
-Telegram alerts for OilCast, in English and Arabic, with Confirm / False alarm buttons.
+Telegram alerts for OilCast, in English and Arabic, with three answer buttons:
+"I can see oil", "No oil seen" and "Can't check".
 
 Uses the plain Telegram Bot API over HTTPS (no extra framework needed).
 Needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in .env. Never print the token.
@@ -187,7 +188,8 @@ def build_caption(alert):
     `alert` is a dict with:
       label, label_ar, start (image time), length_km, km_off, coast_en, coast_ar,
       zones (list of {name, name_ar, share, first_arrival}) for the alert window,
-      confidence ("High"/"Medium"/"Low"), plain_en, plain_ar (the reason in everyday words), hours
+      confidence ("High"/"Medium"/"Low"), plain_en, plain_ar (the reason in everyday words), hours,
+      next_pass (time of the next Sentinel-1 image of the slick, or None)
     """
     period_en, period_ar = plain_period(alert["hours"])
     length = max(5, round(alert["length_km"] / 5) * 5)  # "about 40 km"
@@ -224,16 +226,47 @@ def build_caption(alert):
 
     lines_en.append(f"How sure are we: {alert['confidence'].upper()}. {alert['plain_en'][0].upper() + alert['plain_en'][1:]}.")
     lines_ar.append(f"ما مدى تأكدنا: {SURE_AR[alert['confidence']]}. {alert['plain_ar']}.")
-    lines_en.append("Tap Confirm if you can verify oil, or False alarm if not.")
-    lines_ar.append("اضغط «تأكيد» إذا استطعت التحقق من وجود الزيت، أو «إنذار خاطئ» إذا لم تستطع.")
+
+    # What to do now: two steps always, one more when any zone is LIKELY (added in version 3,
+    # because both testers asked "what should we do next?")
+    lines_en += ["What to do now:",
+                 "• Tell your site safety team and keep watching for updates.",
+                 "• Check the shoreline near your site for an oily sheen or smell."]
+    lines_ar += ["ماذا تفعل الآن:",
+                 "• أبلغ فريق السلامة في موقعك وتابع التحديثات.",
+                 "• افحص الشاطئ القريب من موقعك بحثاً عن لمعان زيتي أو رائحة زيت."]
+    if any(zone_level(z["share"]) == "LIKELY" for z in at_risk):
+        lines_en.append("• Get ready to protect water intakes, for example with floating booms.")
+        lines_ar.append("• استعد لحماية مآخذ المياه، مثلاً بالحواجز العائمة.")
+
+    # Who to contact: roles only, never names or phone numbers
+    lines_en.append("Who to contact: your site safety team first. If oil is confirmed, inform the local environment authority.")
+    lines_ar.append("بمن تتصل: فريق السلامة في موقعك أولاً. وإذا تأكد وجود الزيت، أبلغ الجهة البيئية المحلية.")
+
+    # When the next radar image of the slick is due
+    if alert.get("next_pass"):
+        t_en, t_ar = plain_time(alert["next_pass"])
+        lines_en.append(f"Next satellite check: {t_en}.")
+        lines_ar.append(f"الفحص التالي بالقمر الصناعي: {t_ar}.")
+
+    lines_en.append("Tap ✅ if you can see oil, ❌ if you looked and saw none, or ❔ if you can't check.")
+    lines_ar.append("اضغط ✅ إذا رأيت زيتاً، أو ❌ إذا بحثت ولم ترَ زيتاً، أو ❔ إذا لم تستطع التحقق.")
     return "\n".join(lines_en) + "\n\n" + "\n".join(lines_ar)
 
 
+# The answer buttons: (what is logged, button text). Version 3 has three, because testers
+# could not tell "Confirm" (I checked and saw oil) from "I believe the alert".
+BUTTONS = [
+    ("oil_seen", "✅ I can see oil / أرى زيتاً"),
+    ("no_oil_seen", "❌ No oil seen / لم أرَ زيتاً"),
+    ("cant_check", "❔ Can't check / لا أستطيع التحقق"),
+]
+
+
 def buttons(alert_id):
-    return json.dumps({"inline_keyboard": [[
-        {"text": "✅ Confirm / تأكيد", "callback_data": f"confirm|{alert_id}"},
-        {"text": "❌ False alarm / إنذار خاطئ", "callback_data": f"false_alarm|{alert_id}"},
-    ]]})
+    """One button per row, so the long two-language labels fit on a phone."""
+    return json.dumps({"inline_keyboard": [[{"text": text, "callback_data": f"{answer}|{alert_id}"}]
+                                           for answer, text in BUTTONS]})
 
 
 def send_alert(alert, map_path, alert_id, dry_run=False):
@@ -294,7 +327,7 @@ def log_response(alert_id, answer, tester):
 
 
 def listen(minutes):
-    """Record Confirm / False alarm taps for a while."""
+    """Record button taps for a while (any button: version 1-2 and version 3 answers)."""
     token, _ = settings()
     print(f"Recording button taps for {minutes} min into {os.path.relpath(RESPONSES_CSV)} (Ctrl+C to stop)", flush=True)
     offset = None
