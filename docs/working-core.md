@@ -52,6 +52,9 @@ Evidence: [tester summary](../evidence/testing/summary.md) · [anonymous form an
 </tr>
 </table>
 
+<details>
+<summary>English text of the alert</summary>
+
 ⚠️ TEST – replay of a real spill on 21 Oct 2026<br>
 Possible oil at sea: a long, thin patch of possible oil, about 40 km long, about 14 km off the Umm Al Quwain coast (see map).<br>
 Areas at risk in the next 3 days:<br>
@@ -65,6 +68,8 @@ What to do now:<br>
 Who to contact: your site safety team first. If oil is confirmed, inform the local environment authority.<br>
 Next satellite check: 24 Oct, about 6 pm UAE time.<br>
 Tap ✅ if you can see oil, ❌ if you looked and saw none, or ❔ if you can't check.
+
+</details>
 
 <details>
 <summary>Arabic version</summary>
