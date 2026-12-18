@@ -40,3 +40,35 @@ EVENTS = {
         "nearest_coast_ar": "أم القيوين",
     },
 }
+
+# Drills: a HYPOTHETICAL spill, made by moving a real slick outline (same shape and
+# size) to another place, then running the real forecast with real weather of another
+# date. Used to show what OilCast would do off Al Dhafra. Never a real event.
+#     python src/run_core.py --drill al-dhafra
+DRILLS = {
+    "al-dhafra": {
+        "label": "DRILL – hypothetical spill, not a real event",
+        "label_ar": "تمرين – تسرّب افتراضي، وليس حدثاً حقيقياً",
+        "icon": "🧪",
+        # The outline we copy: the real slick seen off Umm Al Quwain on 21 Oct 2026
+        "source_outline": "data/detections/2026-10-21.geojson",
+        # Where its centre goes: open sea north of the Shuweihat zone and west of the
+        # Marawah zone, upwind of the Al Dhafra coast in a north-west "shamal". Its nearest
+        # edge is about 17.5 km from the mainland, it touches no island and no zone.
+        # (Between Shuweihat and Mirfa, open sea 15-20 km out is all inside our rough
+        # Marawah box, so a slick there would start "already in a zone".)
+        # A spot in open water picked for the drill, not the location of any facility.
+        "drill_centre": (52.50, 24.40),
+        # Real weather for the forecast: the Sentinel-1C pass over this area on
+        # 4 Dec 2026 at 14:31 UTC, at the start of a north-west wind (shamal) event.
+        "start_utc": "2026-12-04T14:31",
+        "nearest_coast_en": "Al Dhafra",
+        "nearest_coast_ar": "الظفرة",
+        "out_dir": "evidence/drills/al-dhafra-drill",
+    },
+}
+
+# Live check: the Al Dhafra coast from Ruwais to Mirfa and the Marawah reserve.
+# A broad search box, not the location of any specific site.
+#     python src/live_check.py
+LIVE_BOX = (52.6, 23.95, 53.75, 24.6)

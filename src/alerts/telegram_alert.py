@@ -189,19 +189,21 @@ def build_caption(alert):
       label, label_ar, start (image time), length_km, km_off, coast_en, coast_ar,
       zones (list of {name, name_ar, share, first_arrival}) for the alert window,
       confidence ("High"/"Medium"/"Low"), plain_en, plain_ar (the reason in everyday words), hours,
-      next_pass (time of the next Sentinel-1 image of the slick, or None)
+      next_pass (time of the next Sentinel-1 image of the slick, or None),
+      icon (optional, the first character of the alert; "⚠️" by default, "🧪" for a drill)
     """
+    icon = alert.get("icon", "⚠️")
     period_en, period_ar = plain_period(alert["hours"])
     length = max(5, round(alert["length_km"] / 5) * 5)  # "about 40 km"
     off = round(alert["km_off"])
 
     lines_en = [
-        f"⚠️ {alert['label']}",
+        f"{icon} {alert['label']}",
         f"Possible oil at sea: a long, thin patch of possible oil, about {length} km long, "
         f"about {off} km off the {alert['coast_en']} coast (see map).",
     ]
     lines_ar = [
-        f"⚠️ {alert['label_ar']}",
+        f"{icon} {alert['label_ar']}",
         f"زيت محتمل في البحر: بقعة طويلة ورفيعة طولها نحو {length} كم، "
         f"على بعد نحو {off} كم من ساحل {alert['coast_ar']} (انظر الخريطة).",
     ]
@@ -293,7 +295,8 @@ def send_alert(alert, map_path, alert_id, dry_run=False):
             call("sendPhoto", token, files={"photo": picture}, chat_id=chat_id, caption=caption,
                  reply_markup=buttons(alert_id))
         else:
-            title = f"⚠️ {alert['label']}\n⚠️ {alert['label_ar']}"
+            icon = alert.get("icon", "⚠️")
+            title = f"{icon} {alert['label']}\n{icon} {alert['label_ar']}"
             photo = call("sendPhoto", token, files={"photo": picture}, chat_id=chat_id, caption=title)
             call("sendMessage", token, chat_id=chat_id, text=caption, reply_markup=buttons(alert_id),
                  reply_parameters=json.dumps({"message_id": photo["message_id"]}))

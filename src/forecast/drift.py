@@ -329,10 +329,13 @@ def save_tracks(result, path):
 # ---------------------------------------------------------------------------
 # Map
 # ---------------------------------------------------------------------------
-def save_map(result, zones, path, title, risk_rows=None):
+def save_map(result, zones, path, title, risk_rows=None, banner=None, slick_label="possible slick",
+             legend_below=False):
     """
     Map of the forecast: slick outline, particle tracks, where particles are at the
     end, and the zones (with their risk if risk_rows is given).
+    banner: optional red line of text across the top (used to mark drills).
+    legend_below: put the legend under the map instead of on it (so it hides no zone).
     """
     import cartopy.crs as ccrs
     import cartopy.feature as cfeature
@@ -376,7 +379,7 @@ def save_map(result, zones, path, title, risk_rows=None):
                 uae = r["first_arrival"].astimezone(dt.timezone(dt.timedelta(hours=4)))
                 label += ", already there" if r["hours_to_arrival"] == 0 else f", from {uae:%d %b %H:%M} UAE"
         c = g.representative_point()
-        ax.text(c.x, c.y, label, fontsize=7.5, ha="center", transform=ccrs.PlateCarree(),
+        ax.text(c.x, c.y, label, fontsize=7.5, ha="center", transform=ccrs.PlateCarree(), zorder=6,
                 bbox={"facecolor": "white", "alpha": 0.8, "edgecolor": "none", "pad": 1.5})
 
     for row_lon, row_lat in zip(lon[::10], lat[::10]):  # every 10th track, so the map stays readable
@@ -387,13 +390,17 @@ def save_map(result, zones, path, title, risk_rows=None):
 
     hours = round((result["times"][-1] - result["times"][0]).total_seconds() / 3600)
     ax.legend(handles=[
-        Line2D([], [], color="#6f42c1", linewidth=4, label=f"possible slick at {result['start']:%d %b %H:%M} UTC"),
+        Line2D([], [], color="#6f42c1", linewidth=4, label=f"{slick_label} at {result['start']:%d %b %H:%M} UTC"),
         Line2D([], [], color="#666", linewidth=1, label="particle tracks (every 10th)"),
         Line2D([], [], marker="o", color="#d62728", linestyle="none", markersize=4, label=f"oil after {hours} h"),
         Line2D([], [], color="#2a6aff", linewidth=2, label="zone (approximate)"),
         Line2D([], [], color="#d35400", linewidth=2, label="zone reached"),
-    ], loc="lower right", fontsize=8, framealpha=0.9)
+    ], fontsize=8, framealpha=0.9,
+        **({"loc": "upper center", "bbox_to_anchor": (0.5, -0.06), "ncol": 3} if legend_below else {"loc": "lower right"}))
     ax.set_title(title, fontsize=11)
+    if banner:
+        ax.text(0.5, 0.97, banner, transform=ax.transAxes, ha="center", va="top", fontsize=12, color="white",
+                fontweight="bold", zorder=10, bbox={"facecolor": "#c0392b", "edgecolor": "none", "pad": 4})
     fig.text(0.01, 0.01, f"Model: {result['model']}. Forcing: {result['forcing']}.", fontsize=7, color="#444", wrap=True)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     fig.savefig(path, dpi=110, bbox_inches="tight")

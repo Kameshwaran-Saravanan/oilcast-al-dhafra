@@ -27,6 +27,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from config import MAX_WIND_MS, MIN_WIND_MS  # noqa: E402
 
 OPEN_METEO_ARCHIVE = "https://archive-api.open-meteo.com/v1/archive"
+# ERA5 reaches Open-Meteo about 5 days late. For newer dates we fall back to Open-Meteo's
+# archive of weather forecasts (its best-match models, not ERA5), and say so.
+OPEN_METEO_HISTORICAL_FORECAST = "https://historical-forecast-api.open-meteo.com/v1/forecast"
+ERA5_NAME = "ERA5"
+FALLBACK_NAME = "Open-Meteo historical forecast (best-match models, not ERA5)"
 GRID_STEP_DEG = 0.25  # ERA5 grid spacing
 
 
@@ -55,7 +60,8 @@ def hourly_wind(points, start_date, end_date):
     Hourly 10 m wind for each point between two dates (inclusive), in m/s.
 
     Returns a list with one dict per point:
-      {"lon", "lat", "times" (UTC datetimes), "speed" (m/s), "direction" (degrees, FROM which it blows)}
+      {"lon", "lat", "times" (UTC datetimes), "speed" (m/s), "direction" (degrees, FROM which it blows),
+       "source" (ERA5, or the forecast archive when ERA5 is not out yet)}
     """
     params = {
         "latitude": ",".join(str(lat) for _, lat in points),
@@ -72,6 +78,17 @@ def hourly_wind(points, start_date, end_date):
     answer = response.json()
     if isinstance(answer, dict):  # only one point: Open-Meteo returns a dict, not a list
         answer = [answer]
+    source = ERA5_NAME
+
+    # ERA5 not out yet for these dates (empty hours): use the forecast archive instead
+    if any(x is None for one in answer for x in one["hourly"]["wind_speed_10m"]):
+        fallback = {k: v for k, v in params.items() if k != "models"}
+        response = requests.get(OPEN_METEO_HISTORICAL_FORECAST, params=fallback, timeout=120)
+        response.raise_for_status()
+        answer = response.json()
+        if isinstance(answer, dict):
+            answer = [answer]
+        source = FALLBACK_NAME
 
     result = []
     for (lon, lat), one in zip(points, answer):
@@ -82,6 +99,7 @@ def hourly_wind(points, start_date, end_date):
             "times": [dt.datetime.fromisoformat(t).replace(tzinfo=dt.timezone.utc) for t in hourly["time"]],
             "speed": hourly["wind_speed_10m"],
             "direction": hourly["wind_direction_10m"],
+            "source": source,
         })
     return result
 
@@ -114,7 +132,8 @@ def wind_at(when, box, step=GRID_STEP_DEG):
         u1, v1 = to_uv(s["speed"][i + 1], s["direction"][i + 1])
         u = u0 + weight * (u1 - u0)
         v = v0 + weight * (v1 - v0)
-        grid.append({"lon": s["lon"], "lat": s["lat"], "u": u, "v": v, "speed": math.hypot(u, v)})
+        grid.append({"lon": s["lon"], "lat": s["lat"], "u": u, "v": v, "speed": math.hypot(u, v),
+                     "source": s["source"]})
     return grid
 
 

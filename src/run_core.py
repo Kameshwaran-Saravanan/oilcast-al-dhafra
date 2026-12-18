@@ -3,6 +3,7 @@ OilCast working core: one past event, end to end.
 
     python src/run_core.py --event 2026-10-21            # run everything, send the Telegram alert
     python src/run_core.py --event 2026-10-21 --dry-run  # run everything, only print the alert
+    python src/run_core.py --drill al-dhafra             # HYPOTHETICAL spill off Al Dhafra (src/drill.py)
 
 Steps:
 1. Spot:     find dark patches in the Sentinel-1 pass of that day (lagoon mask),
@@ -27,7 +28,7 @@ import sys
 from dotenv import load_dotenv
 
 sys.path.insert(0, os.path.dirname(__file__))
-from config import (ALERT_HOURS, CALM_SEA_DB, CALM_SEA_RADIUS_M, EVENTS, FORECAST_HOURS, MAX_WIND_MS,
+from config import (ALERT_HOURS, CALM_SEA_DB, CALM_SEA_RADIUS_M, DRILLS, EVENTS, FORECAST_HOURS, MAX_WIND_MS,
                     MIN_WIND_MS, RISK_WINDOWS_HOURS, WIND_DROP_BELOW_MS)  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -129,13 +130,19 @@ def step_detect(date, event, outline_path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run the OilCast core on one past event.")
-    parser.add_argument("--event", required=True, choices=sorted(EVENTS), help="event date, e.g. 2026-10-21")
+    parser = argparse.ArgumentParser(description="Run the OilCast core on one past event, or a drill.")
+    which = parser.add_mutually_exclusive_group(required=True)
+    which.add_argument("--event", choices=sorted(EVENTS), help="event date, e.g. 2026-10-21")
+    which.add_argument("--drill", choices=sorted(DRILLS), help="a HYPOTHETICAL spill, e.g. al-dhafra (see src/drill.py)")
     parser.add_argument("--dry-run", action="store_true", help="do everything but only print the alert")
     parser.add_argument("--skip-detect", action="store_true", help="reuse the saved slick outline (no Earth Engine)")
     args = parser.parse_args()
 
     load_dotenv(os.path.join(ROOT, ".env"))
+    if args.drill:  # a drill: moved slick, real weather, alert marked as a drill
+        from drill import run_drill
+        run_drill(args.drill, DRILLS[args.drill], dry_run=args.dry_run)
+        return
     date, event = args.event, EVENTS[args.event]
     out_dir = os.path.join(ROOT, "evidence", "backtests", date)
     os.makedirs(out_dir, exist_ok=True)

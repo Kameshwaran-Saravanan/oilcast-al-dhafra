@@ -1,0 +1,94 @@
+{
+ "DRILL": "HYPOTHETICAL spill, not a real event. The slick outline is a real one from another place and date, moved here.",
+ "drill": "al-dhafra",
+ "moved_outline": {
+  "from_file": "data/detections/2026-10-21.geojson",
+  "from_centre_lon_lat": [
+   55.6417,
+   25.7721
+  ],
+  "from_detected_utc": "2026-10-21T02:14",
+  "to_centre_lon_lat": [
+   52.5,
+   24.4
+  ],
+  "shift_km_east": -316.7,
+  "shift_km_north": -152.7,
+  "area_km2_before_after": [
+   123.0,
+   123.0
+  ],
+  "length_km_before_after": [
+   40.5,
+   40.5
+  ],
+  "rotation": "none"
+ },
+ "sea_check": {
+  "points_checked": 4000,
+  "points_on_land": 0,
+  "touches_gshhg_land": false,
+  "centre_to_mainland_km": 22.8,
+  "nearest_edge_to_mainland_km": 17.5,
+  "nearest_edge_to_any_land_or_island_km": 5.5
+ },
+ "met_start_utc": "2026-12-04T14:31:00+00:00",
+ "met_start_note": "time of the real Sentinel-1C pass over the area on 4 Dec 2026; real weather from then on",
+ "wind_at_start": {
+  "ms": 6.9,
+  "source": "ERA5",
+  "class": "normal"
+ },
+ "model": "OpenDrift OpenOil (GENERIC MEDIUM CRUDE, 2000 particles)",
+ "forcing": "wind (ERA5) + currents (Open-Meteo marine surface currents (about 8 km grid))",
+ "wind_only": false,
+ "forecast_hours": 96,
+ "alert_hours": 72,
+ "share_any_zone": {
+  "48h": 0.493,
+  "72h": 0.494,
+  "96h": 0.495
+ },
+ "zones": {
+  "Naqa'a desalination area (approx.)": {
+   "share_48h": 0.0,
+   "share_72h": 0.0,
+   "share_96h": 0.0,
+   "first_arrival_uae": null,
+   "hours_to_arrival": null
+  },
+  "Umm Al Quwain coast": {
+   "share_48h": 0.0,
+   "share_72h": 0.0,
+   "share_96h": 0.0,
+   "first_arrival_uae": null,
+   "hours_to_arrival": null
+  },
+  "Shuweihat coast": {
+   "share_48h": 0.467,
+   "share_72h": 0.468,
+   "share_96h": 0.468,
+   "first_arrival_uae": "2026-12-04 23:31",
+   "hours_to_arrival": 5.0
+  },
+  "Mirfa coast": {
+   "share_48h": 0.0,
+   "share_72h": 0.0,
+   "share_96h": 0.0,
+   "first_arrival_uae": null,
+   "hours_to_arrival": null
+  },
+  "Marawah reserve": {
+   "share_48h": 0.026,
+   "share_72h": 0.027,
+   "share_96h": 0.028,
+   "first_arrival_uae": "2026-12-05 10:31",
+   "hours_to_arrival": 16.0
+  }
+ },
+ "confidence": "Medium",
+ "reason": "Reason: slick not yet confirmed by another source.",
+ "next_pass_utc": "2026-12-07T02:23:13+00:00",
+ "alert_id": "drill-al-dhafra-sent-20261218T1613Z",
+ "alert_sent": true
+}

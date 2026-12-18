@@ -71,6 +71,18 @@ You will need free accounts with:
 
 Never commit your `.env` file or any keys.
 
+## Run it
+
+```bash
+python src/run_core.py --event 2026-10-21 --dry-run   # replay the real 21 Oct 2026 spill (Umm Al Quwain)
+python src/run_core.py --drill al-dhafra --dry-run    # HYPOTHETICAL drill spill off Al Dhafra
+python src/live_check.py --dry-run                    # detector on the newest Sentinel-1 pass over Al Dhafra
+```
+
+Leave out `--dry-run` to send the Telegram message. The live check only sends one when a dark
+patch passes every filter, and labels it UNCONFIRMED.
+Results go to `evidence/backtests/`, `evidence/drills/` and `evidence/live/`.
+
 ## Data and tools
 
 - Copernicus Sentinel-1 radar images (ESA), through Google Earth Engine
