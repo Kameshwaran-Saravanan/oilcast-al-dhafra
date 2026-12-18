@@ -28,7 +28,10 @@ import numpy as np
 from shapely.affinity import scale, translate
 from shapely.geometry import mapping
 
-from config import ALERT_HOURS, FORECAST_HOURS, RISK_WINDOWS_HOURS, WIND_DROP_BELOW_MS, MAX_WIND_MS
+from config import (ALERT_HOURS, FORECAST_HOURS, MAX_WIND_MS, NAMED_ISLANDS, RISK_WINDOWS_HOURS,
+                    WIND_DROP_BELOW_MS)
+
+ISLAND_ALERT_FROM = 0.01  # an island shore goes into the alert from 1% of the oil
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 
@@ -107,7 +110,8 @@ def run_drill(name, drill, dry_run=False):
     from alerts.telegram_alert import build_caption, send_alert
     from detect.outline import area_km2, length_km
     from forecast.drift import forecast, load_outline, save_map, save_tracks
-    from forecast.risk import any_zone_share, confidence, load_zones, risk_table_markdown, zone_risk
+    from forecast.risk import (any_zone_share, confidence, island_shores, island_table_markdown, load_zones,
+                               risk_table_markdown, zone_risk)
     from run_core import next_pass, wind_class
 
     out_dir = os.path.join(ROOT, drill["out_dir"])
@@ -167,6 +171,9 @@ def run_drill(name, drill, dry_run=False):
     table = risk_table_markdown(by_window)
     print(table)
     print(f"   any zone within {ALERT_HOURS} h: {probability[ALERT_HOURS]:.0%}   confidence: {level} ({reason_en})")
+    islands = island_shores(result, zones, RISK_WINDOWS_HOURS, NAMED_ISLANDS)
+    island_table = island_table_markdown(islands, RISK_WINDOWS_HOURS) if islands else "No oil strands on island shores outside our zones."
+    print(island_table)
 
     keep = [k for k, t in enumerate(result["times"]) if (t - result["times"][0]).total_seconds() <= ALERT_HOURS * 3600]
     shown = dict(result, times=[result["times"][k] for k in keep], lon=result["lon"][:, keep], lat=result["lat"][:, keep])
@@ -175,7 +182,10 @@ def run_drill(name, drill, dry_run=False):
              f"DRILL – hypothetical spill off Al Dhafra (not real): {ALERT_HOURS} h oil drift forecast\n"
              f"real weather of {start:%d %b %Y}, slick outline copied from 21 Oct 2026 off Umm Al Quwain",
              rows, banner="DRILL – HYPOTHETICAL SPILL, NOT A REAL EVENT", slick_label="hypothetical drill slick",
-             legend_below=True)
+             legend_below=True, land="opendrift",
+             labels=[(f"{i['island']} (not a zone)\n{pct_text(i[f'share_{ALERT_HOURS}h'])} of oil strands on its shore",
+                      NAMED_ISLANDS[i["island"]]["inside_point"], NAMED_ISLANDS[i["island"]]["label_at"])
+                     for i in islands if i["island"] in NAMED_ISLANDS])
     print(f"   saved {os.path.relpath(map_path)}")
 
     print("\n4) Warn (drill)")
@@ -188,6 +198,9 @@ def run_drill(name, drill, dry_run=False):
                   for r in rows if r["share"] > 0],
         "confidence": level, "plain_en": plain_en, "plain_ar": plain_ar, "hours": ALERT_HOURS,
         "next_pass": next_pass(moved, result["times"][0]),
+        "islands": [{"name": i["island"], "name_ar": i["island_ar"], "share": i[f"share_{ALERT_HOURS}h"],
+                     "first_arrival": i["first_arrival"]}
+                    for i in islands if i["island"] in NAMED_ISLANDS and i[f"share_{ALERT_HOURS}h"] >= ISLAND_ALERT_FROM],
     }
     caption = build_caption(alert)
     with open(os.path.join(out_dir, "alert.txt"), "w", encoding="utf-8") as f:
@@ -224,6 +237,14 @@ def run_drill(name, drill, dry_run=False):
                 "hours_to_arrival": r["hours_to_arrival"],
             } for k, r in enumerate(by_window[RISK_WINDOWS_HOURS[-1]])
         },
+        "island_shores_outside_zones": {
+            i["island"]: {
+                **{f"share_{h}h": round(i[f"share_{h}h"], 3) for h in RISK_WINDOWS_HOURS},
+                "first_stranding_uae": i["first_arrival"].astimezone(uae).strftime("%Y-%m-%d %H:%M"),
+                "hours_to_arrival": i["hours_to_arrival"],
+            } for i in islands
+        },
+        "map_land": "OpenDrift's own land mask (roaring_landmask), the same land the particles strand on",
         "confidence": level, "reason": reason_en,
         "next_pass_utc": alert["next_pass"].isoformat() if alert["next_pass"] else None,
         "alert_id": alert_id, "alert_sent": sent,
@@ -237,7 +258,11 @@ def run_drill(name, drill, dry_run=False):
                 f"Model: {result['model']}. Forcing: {result['forcing']}.\n\n{table}\n\n"
                 f"Share of oil reaching any zone: "
                 + ", ".join(f"{pct_text(probability[h])} within {h} h" for h in RISK_WINDOWS_HOURS)
-                + f". The alert uses {ALERT_HOURS} h.\n\nConfidence: {level}. {reason_en}\n\n"
+                + f". The alert uses {ALERT_HOURS} h.\n\n"
+                f"## Island shores outside our zones\n\nOil that strands on an island shore that is not in any zone "
+                f"(OpenDrift stopped the particle on land in its own land mask; the island is the nearest GSHHG "
+                f"coastline polygon).\n\n{island_table}\n\n"
+                f"Confidence: {level}. {reason_en}\n\n"
                 f"Times are UAE time (UTC+4). Zones are approximate boxes drawn by eye.\n")
     print(f"\nDone. Results in {os.path.relpath(out_dir)}/")
 

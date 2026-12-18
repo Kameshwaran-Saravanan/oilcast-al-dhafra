@@ -329,13 +329,39 @@ def save_tracks(result, path):
 # ---------------------------------------------------------------------------
 # Map
 # ---------------------------------------------------------------------------
+def draw_opendrift_land(ax, extent, max_cells=1400):
+    """
+    Draw OpenDrift's own land mask (roaring_landmask) on a fine grid: land filled,
+    coastline as a dark line ABOVE the oil dots, so stranded oil sits visibly on it.
+    """
+    import cartopy.crs as ccrs
+    from matplotlib.colors import ListedColormap
+    from roaring_landmask import RoaringLandmask
+
+    west, east, south, north = extent
+    step = max((east - west) / max_cells, (north - south) / max_cells, 0.0005)  # about 50 m at most
+    xs = np.arange(west, east + step, step)
+    ys = np.arange(south, north + step, step)
+    gx, gy = np.meshgrid(xs, ys)
+    is_land = RoaringLandmask.new().contains_many(gx.ravel().astype("f8"), gy.ravel().astype("f8")).reshape(gx.shape)
+    ax.pcolormesh(xs, ys, np.where(is_land, 1.0, np.nan), cmap=ListedColormap(["#cdbf9f"]),
+                  transform=ccrs.PlateCarree(), zorder=1, shading="auto")
+    ax.contour(xs, ys, is_land.astype(float), levels=[0.5], colors="#3d3527", linewidths=0.8,
+               transform=ccrs.PlateCarree(), zorder=5)
+
+
 def save_map(result, zones, path, title, risk_rows=None, banner=None, slick_label="possible slick",
-             legend_below=False):
+             legend_below=False, land="gshhg", labels=None):
     """
     Map of the forecast: slick outline, particle tracks, where particles are at the
     end, and the zones (with their risk if risk_rows is given).
     banner: optional red line of text across the top (used to mark drills).
     legend_below: put the legend under the map instead of on it (so it hides no zone).
+    land: "gshhg" draws the GSHHG high-resolution coastline (cartopy); "opendrift" draws
+          OpenDrift's own land mask (roaring_landmask), the exact land the particles stranded
+          on, sampled on a fine grid, with the coastline drawn on top of the oil.
+    labels: optional list of (text, (lon, lat) of the place, (lon, lat) of the text), e.g. island
+            names, drawn with an arrow so the text does not hide the place.
     """
     import cartopy.crs as ccrs
     import cartopy.feature as cfeature
@@ -360,7 +386,15 @@ def save_map(result, zones, path, title, risk_rows=None, banner=None, slick_labe
     fig = plt.figure(figsize=(9, 8))
     ax = plt.axes(projection=ccrs.PlateCarree())
     ax.set_extent(extent, crs=ccrs.PlateCarree())
-    ax.add_feature(cfeature.GSHHSFeature(scale="h"), facecolor="#e8e2d6", edgecolor="#555", linewidth=0.6)
+    if land == "opendrift":
+        draw_opendrift_land(ax, extent)
+    else:
+        ax.add_feature(cfeature.GSHHSFeature(scale="h"), facecolor="#e8e2d6", edgecolor="#555", linewidth=0.6)
+    for text, (x, y), (tx, ty) in labels or []:  # label text, the place, where the text goes
+        ax.annotate(text, xy=(x, y), xytext=(tx, ty), fontsize=7.5, ha="center", va="center", fontstyle="italic",
+                    xycoords=ccrs.PlateCarree()._as_mpl_transform(ax), textcoords=ccrs.PlateCarree()._as_mpl_transform(ax),
+                    zorder=7, arrowprops={"arrowstyle": "->", "color": "#333", "linewidth": 0.8},
+                    bbox={"facecolor": "white", "alpha": 0.9, "edgecolor": "#555", "pad": 1.5})
     grid = ax.gridlines(draw_labels=True, linewidth=0.3, color="gray")
     grid.top_labels = grid.right_labels = False
 
@@ -389,7 +423,9 @@ def save_map(result, zones, path, title, risk_rows=None, banner=None, slick_labe
                       edgecolor="#6f42c1", linewidth=1.5, zorder=4)
 
     hours = round((result["times"][-1] - result["times"][0]).total_seconds() / 3600)
-    ax.legend(handles=[
+    land_handle = ([Line2D([], [], color="#cdbf9f", linewidth=6, label="land (OpenDrift land mask)")]
+                   if land == "opendrift" else [])
+    ax.legend(handles=land_handle + [
         Line2D([], [], color="#6f42c1", linewidth=4, label=f"{slick_label} at {result['start']:%d %b %H:%M} UTC"),
         Line2D([], [], color="#666", linewidth=1, label="particle tracks (every 10th)"),
         Line2D([], [], marker="o", color="#d62728", linestyle="none", markersize=4, label=f"oil after {hours} h"),

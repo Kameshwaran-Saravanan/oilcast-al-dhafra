@@ -1,11 +1,13 @@
 # Live check, Al Dhafra coast: 2026-12-16
 
-**Result: 290 dark patch(es) pass all filters (UNCONFIRMED possible oil).**
+**Result: Sea too calm to judge: too many look-alikes (290 dark patches, 414 km², pass the filters; limit 20 patches or 100 km²). No alert.**
+
+Scene status: Sea too calm to judge: too many look-alikes. Calm-scene guard: more than 20 passing patches or more than 100 km² means no alert.
 
 - Sentinel-1 pass: 2026-12-16 14:31 UTC, Sentinel-1C, ascending, relative orbit 28. It covers 100% of the area.
 - Area: the Al Dhafra coast from Ruwais to Mirfa and the Marawah reserve, box (52.6, 23.95, 53.75, 24.6) (lon/lat). A broad search box only.
 - Wind at the image time: 3.0 to 4.1 m/s (mean 3.4), from Open-Meteo historical forecast (best-match models, not ERA5).
-- Checked on 2026-12-18T16:44Z.
+- Checked on 2026-12-18T17:05Z.
 
 | Step | Dark area left (km²) |
 |---|---|
@@ -49,22 +51,6 @@ Notes:
 
 Not done yet: a shape filter and the SkyTruth Cerulean cross-check. A patch that passes is only a POSSIBLE slick, never confirmed oil.
 
-Alert sent: yes, labelled UNCONFIRMED.
+Alert sent by this run: no. See README.md for the full story of this scene, including earlier runs.
 
 Picture: [quicklook.png](quicklook.png). Command: `python src/live_check.py`
-
-## Our reading (written by hand after looking at the picture)
-
-All 290 dark patches passed every current filter, so by our own rule the script sent a Telegram
-message labelled UNCONFIRMED. It went to the test group and had no forecast. We do **not** think this is oil:
-
-- Almost all of the dark area is in the calmest part of the image, north-east of the Marawah islands,
-  where the whole sea is dark. The wind was light, 3.0 to 4.1 m/s, just above our 3 m/s limit.
-- The patches are branching, net-like shapes that follow the shallow banks and channels. A ship's
-  slick is usually a long, straight or gently curved streak.
-- No other source reports a spill there. We have not run a SkyTruth Cerulean check yet.
-
-What this shows: in light wind over shallow water, our filters let look-alikes through. The calm-sea
-cut-off of −27 dB was set on the October 2026 Umm Al Quwain images. The sea here measured −21 to −26 dB, so
-nothing was dropped. A shape filter that drops branching, net-like patches and a stricter wind limit
-near shallow banks are the obvious next steps. We have not made these changes.

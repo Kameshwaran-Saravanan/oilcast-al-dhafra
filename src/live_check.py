@@ -19,6 +19,9 @@ Not done yet (honest gaps): no shape filter, no SkyTruth Cerulean cross-check.
 Outputs go to evidence/live/<date>/: quicklook.png, result.md, result.json.
 No alert is sent unless a patch passes every filter; if one does, the Telegram
 message is labelled UNCONFIRMED and has no drift forecast.
+Calm-scene guard: if more than CALM_SCENE_MAX_PATCHES patches (or more than
+CALM_SCENE_MAX_KM2 km² in total) pass, the scene is marked "Sea too calm to judge:
+too many look-alikes" and NO alert is sent (lesson from 16 Dec 2026).
 """
 import argparse
 import datetime as dt
@@ -30,7 +33,8 @@ import ee
 from dotenv import load_dotenv
 
 sys.path.insert(0, os.path.dirname(__file__))
-from config import CALM_SEA_DB, CALM_SEA_RADIUS_M, LIVE_BOX, MAX_WIND_MS, MIN_WIND_MS, WIND_DROP_BELOW_MS  # noqa: E402
+from config import (CALM_SCENE_MAX_KM2, CALM_SCENE_MAX_PATCHES, CALM_SEA_DB, CALM_SEA_RADIUS_M,  # noqa: E402
+                    LIVE_BOX, MAX_WIND_MS, MIN_WIND_MS, TOO_CALM_TEXT, WIND_DROP_BELOW_MS)
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 MIN_COVER = 0.95  # the pass must cover at least this share of the box
@@ -108,7 +112,7 @@ def check_patches(patches, r):
     return checks
 
 
-def save_quicklook(r, one_pass, patches, checks, path):
+def save_quicklook(r, one_pass, patches, checks, path, too_calm=False):
     """
     Radar picture of the area with the box and the zones outlined. Earth Engine only
     draws the plain radar and the land (cheap); the dark patches are drawn here from
@@ -150,8 +154,12 @@ def save_quicklook(r, one_pass, patches, checks, path):
     ax.set_xlabel("Longitude (°E)")
     ax.set_ylabel("Latitude (°N)")
     n_pass = sum(c["passes_all"] for c in checks)
-    verdict = (f"{n_pass} of {len(checks)} dark patches pass all current filters: UNCONFIRMED, likely look-alikes"
-               if n_pass else "no likely oil detected")
+    if too_calm:
+        verdict = f"{TOO_CALM_TEXT} ({n_pass} dark patches pass the filters), no alert"
+    elif n_pass:
+        verdict = f"{n_pass} of {len(checks)} dark patches pass all current filters: UNCONFIRMED"
+    else:
+        verdict = "no likely oil detected"
     ax.set_title(f"Live check, Al Dhafra coast: Sentinel-1 {one_pass['date']} {one_pass['time']} UTC "
                  f"({one_pass['satellite']}, {one_pass['direction'].lower()})\nResult: {verdict}", fontsize=11)
     ax.legend(handles=[Patch(edgecolor="#00b7ff", facecolor="none", linewidth=2, label="area checked"),
@@ -207,8 +215,15 @@ def main():
     for c in sorted(survivors, key=lambda c: -c["area_km2"])[:15]:  # the biggest ones
         print(f"   PASSES {c['centre_lon_lat']}: {c['area_km2']} km², {c['length_km']} km long, "
               f"sea around {c['sea_background_db']} dB, wind {c['wind_ms']} m/s ({c['wind_class']})")
-    verdict = (f"{len(survivors)} dark patch(es) pass all filters (UNCONFIRMED possible oil)"
-               if survivors else "no likely oil detected")
+    survivor_km2 = sum(c["area_km2"] for c in survivors)
+    too_calm = len(survivors) > CALM_SCENE_MAX_PATCHES or survivor_km2 > CALM_SCENE_MAX_KM2
+    if too_calm:  # calm-scene guard: too many look-alikes to trust any of them
+        verdict = (f"{TOO_CALM_TEXT} ({len(survivors)} dark patches, {survivor_km2:.0f} km², pass the filters; "
+                   f"limit {CALM_SCENE_MAX_PATCHES} patches or {CALM_SCENE_MAX_KM2:g} km²). No alert")
+    elif survivors:
+        verdict = f"{len(survivors)} dark patch(es) pass all filters (UNCONFIRMED possible oil)"
+    else:
+        verdict = "no likely oil detected"
     print(f"   RESULT: {verdict}")
 
     out_dir = os.path.join(ROOT, "evidence", "live", one_pass["date"])
@@ -225,6 +240,10 @@ def main():
         "dark_area_km2": {key: round(r[key], 2) for _, key in steps},
         "patches_after_pixel_filters": checks,
         "patches_passing_all": len(survivors),
+        "area_passing_all_km2": round(survivor_km2, 1),
+        "calm_scene_guard": {"max_patches": CALM_SCENE_MAX_PATCHES, "max_km2": CALM_SCENE_MAX_KM2,
+                             "triggered": too_calm},
+        "scene_status": TOO_CALM_TEXT if too_calm else ("possible oil, UNCONFIRMED" if survivors else "clear"),
         "result": verdict,
         "alert_sent": False,
     }
@@ -237,10 +256,12 @@ def main():
     print("\n3) Saving")
     save()  # first, so a failure in the picture or in Telegram loses nothing
     picture = os.path.join(out_dir, "quicklook.png")
-    save_quicklook(r, one_pass, patches, checks, picture)
+    save_quicklook(r, one_pass, patches, checks, picture, too_calm)
     print(f"   saved {os.path.relpath(picture)}")
 
-    if survivors and not args.dry_run:
+    if too_calm:
+        print("   calm-scene guard: no alert")
+    elif survivors and not args.dry_run:
         result["alert_sent"] = send_unconfirmed(one_pass, survivors, result["wind"], picture)
         save()
     print(f"Done. Results in {os.path.relpath(out_dir)}/")
@@ -250,6 +271,8 @@ def write_result_md(out_dir, result, steps):
     p = result["pass"]
     lines = [f"# Live check, Al Dhafra coast: {p['date']}", "",
              f"**Result: {result['result']}.**", "",
+             f"Scene status: {result.get('scene_status', '')}. Calm-scene guard: more than "
+             f"{CALM_SCENE_MAX_PATCHES} passing patches or more than {CALM_SCENE_MAX_KM2:g} km² means no alert.", "",
              f"- Sentinel-1 pass: {p['date']} {p['time']} UTC, {p['satellite']}, {p['direction'].lower()}, "
              f"relative orbit {p['orbit']}. It covers {result['pass_covers_area']:.0%} of the area.",
              f"- Area: the Al Dhafra coast from Ruwais to Mirfa and the Marawah reserve, box "
@@ -282,7 +305,9 @@ def write_result_md(out_dir, result, steps):
               ""]
     lines += ["Not done yet: a shape filter and the SkyTruth Cerulean cross-check. A patch that passes is only a "
               "POSSIBLE slick, never confirmed oil.", "",
-              f"Alert sent: {'yes, labelled UNCONFIRMED' if result['alert_sent'] else 'no'}.", "",
+              f"Alert sent by this run: {'yes, labelled UNCONFIRMED' if result['alert_sent'] else 'no'}."
+              + (" See README.md for the full story of this scene, including earlier runs."
+                 if os.path.exists(os.path.join(out_dir, "README.md")) else ""), "",
               "Picture: [quicklook.png](quicklook.png). Command: `python src/live_check.py`", ""]
     with open(os.path.join(out_dir, "result.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
@@ -301,9 +326,12 @@ def send_unconfirmed(one_pass, survivors, wind_info, picture):
             f"filters; biggest about {biggest['area_km2']} km². Wind was light ({wind_info['min_ms']}-{wind_info['max_ms']} m/s), "
             f"so most are probably calm-water look-alikes, not oil. Not checked by anyone. No forecast was run.\n\n"
             f"❓ غير مؤكد – بقعة داكنة محتملة، ساحل الظفرة\n"
-            f"Sentinel-1 {one_pass['date']} {one_pass['time']} UTC: {len(survivors)} بقعة داكنة اجتازت كل المرشحات؛ "
+            f"صورة القمر الصناعي Sentinel-1 بتاريخ {one_pass['date']} الساعة {one_pass['time']} UTC: "
+            f"{len(survivors)} بقعة داكنة اجتازت كل المرشحات؛ "
             f"أكبرها نحو {biggest['area_km2']} كم². كانت الرياح خفيفة ({wind_info['min_ms']}-{wind_info['max_ms']} م/ث)، "
             f"لذلك معظمها على الأرجح مياه هادئة تشبه الزيت وليست زيتاً. لم يتحقق منها أحد، ولم يُشغَّل أي توقع.")
+    from alerts.telegram_alert import check_arabic_lines
+    check_arabic_lines(text.split("\n\n", 1)[1])  # the Arabic half: no line may start with Latin or a number
     with open(picture, "rb") as f:
         call("sendPhoto", token, files={"photo": f}, chat_id=chat_id, caption=text[:1024])
     print("   UNCONFIRMED message sent to Telegram")

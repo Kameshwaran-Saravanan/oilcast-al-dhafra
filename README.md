@@ -51,7 +51,7 @@ data/zones/     approximate protection zones (GeoJSON)
 data/raw/       downloaded data (not committed)
 notebooks/      experiments
 evidence/       test results, anonymised tester feedback, partnership proof
-docs/           what already exists, AI tools used, submission checklist
+docs/           what already exists, AI tools used, lessons learned, submission checklist
 ```
 
 ## Setup

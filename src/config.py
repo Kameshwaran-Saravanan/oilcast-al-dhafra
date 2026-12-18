@@ -72,3 +72,22 @@ DRILLS = {
 # A broad search box, not the location of any specific site.
 #     python src/live_check.py
 LIVE_BOX = (52.6, 23.95, 53.75, 24.6)
+
+# Calm-scene guard for the live check. In light wind a whole area of sea can look dark
+# (calm water over shallow banks, natural films). If more than CALM_SCENE_MAX_PATCHES
+# patches, or more than CALM_SCENE_MAX_KM2 of dark area, pass all filters in one scene,
+# we do not trust any of them: the scene is marked "Sea too calm to judge" and no alert
+# is sent. Learned on 16 Dec 2026 (290 patches, see evidence/live/2026-12-16/README.md).
+CALM_SCENE_MAX_PATCHES = 20
+CALM_SCENE_MAX_KM2 = 100.0
+TOO_CALM_TEXT = "Sea too calm to judge: too many look-alikes"
+
+# Islands we can name in the risk table and alert when forecast oil strands on their
+# shore OUTSIDE our zones. Each point is a rough spot inside the island (public
+# geography, not a facility); the island is the coastline polygon that contains it.
+# Oil on other islands outside our zones is reported as "other small islands".
+NAMED_ISLANDS = {
+    # label_at: where the map writes the name (open water to the east, with an arrow)
+    "Sir Bani Yas Island": {"name_ar": "جزيرة صير بني ياس", "inside_point": (52.60, 24.31),
+                            "label_at": (52.90, 24.29)},
+}

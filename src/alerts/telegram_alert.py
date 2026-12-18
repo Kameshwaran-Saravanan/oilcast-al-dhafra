@@ -155,9 +155,32 @@ def share_words(share):
     return en, ar
 
 
+def night_of(evening):
+    """'4–5 Dec' for the night after `evening` (a date); '30 Nov–1 Dec' across a month."""
+    morning = evening + dt.timedelta(days=1)
+    if evening.month == morning.month:
+        en = f"{evening.day}–{morning.day} {morning:%b}"
+        ar = f"{evening.day}–{morning.day} {ARABIC_MONTHS[morning.month - 1]}"
+    else:
+        en = f"{evening.day} {evening:%b}–{morning.day} {morning:%b}"
+        ar = f"{evening.day} {ARABIC_MONTHS[evening.month - 1]}–{morning.day} {ARABIC_MONTHS[morning.month - 1]}"
+    return en, ar
+
+
 def plain_time(when):
-    """'23 Oct, about 7 pm UAE time' and the Arabic version (rounded to the nearest hour)."""
-    t = when.astimezone(UAE) + dt.timedelta(minutes=30)
+    """
+    '23 Oct, about 7 pm UAE time' and the Arabic version (rounded to the nearest hour).
+    From 23:30 to 00:30 UAE time it says 'around midnight, night of 4–5 Dec', because
+    "about 12 am" is easy to read as noon or as the wrong day.
+    """
+    local = when.astimezone(UAE)
+    minutes = local.hour * 60 + local.minute
+    if minutes >= 23 * 60 + 30 or minutes <= 30:
+        evening = local.date() if local.hour == 23 else local.date() - dt.timedelta(days=1)
+        en, ar = night_of(evening)
+        return (f"around midnight, night of {en} (UAE time)",
+                f"نحو منتصف الليل، ليلة {ar} بتوقيت الإمارات")
+    t = local + dt.timedelta(minutes=30)
     t = t.replace(minute=0, second=0, microsecond=0)
     hour12 = t.hour % 12 or 12
     en = f"{t.day} {t:%b}, about {hour12} {'am' if t.hour < 12 else 'pm'} UAE time"
@@ -181,6 +204,29 @@ def plain_period(hours):
     return f"{hours} hours", f"{hours} ساعة"
 
 
+def arabic_line_ok(line):
+    """
+    True when the first letter or digit of the line is Arabic. A line that starts with
+    Latin text or a number (e.g. "Sentinel-1 2026-12-16 ...") is laid out left-to-right
+    by phones, so it reads in the wrong order. Emoji, bullets and spaces are skipped.
+    """
+    import unicodedata
+    for ch in line:
+        kind = unicodedata.bidirectional(ch)
+        if kind in ("AL", "R"):  # Arabic (or Hebrew) letter: fine
+            return True
+        if kind in ("L", "EN", "AN"):  # Latin letter or a number first: not fine
+            return False
+    return True  # no letters or digits at all (e.g. an empty line)
+
+
+def check_arabic_lines(text):
+    """Raise an error if any Arabic line would start with Latin text or a number."""
+    bad = [line for line in text.splitlines() if not arabic_line_ok(line)]
+    if bad:
+        raise ValueError("Arabic line starts with Latin text or a number: " + " | ".join(bad))
+
+
 def build_caption(alert):
     """
     Plain-words English + Arabic alert (must fit Telegram's 1024-character photo caption).
@@ -190,6 +236,7 @@ def build_caption(alert):
       zones (list of {name, name_ar, share, first_arrival}) for the alert window,
       confidence ("High"/"Medium"/"Low"), plain_en, plain_ar (the reason in everyday words), hours,
       next_pass (time of the next Sentinel-1 image of the slick, or None),
+      islands (optional list of {name, name_ar, share, first_arrival}: island shores outside our zones),
       icon (optional, the first character of the alert; "⚠️" by default, "🧪" for a drill)
     """
     icon = alert.get("icon", "⚠️")
@@ -209,7 +256,8 @@ def build_caption(alert):
     ]
 
     at_risk = sorted([z for z in alert["zones"] if z["share"] > 0], key=lambda z: -z["share"])
-    if at_risk:
+    islands = [i for i in alert.get("islands", []) if i["share"] > 0]
+    if at_risk or islands:
         lines_en.append(f"Areas at risk in the next {period_en}:")
         lines_ar.append(f"المناطق المهددة خلال {period_ar}:")
     else:
@@ -225,6 +273,16 @@ def build_caption(alert):
             when_en, when_ar = f"first oil could arrive {t_en}", f"أول وصول {t_ar}"
         lines_en.append(f"• {z['name']}: {level}. {amount_en[0].upper() + amount_en[1:]} could get there; {when_en}.")
         lines_ar.append(f"• {z['name_ar']}: {LEVEL_WORDS[level]}. قد يصل {amount_ar} إلى هناك؛ {when_ar}.")
+
+    # Island shores outside our zones, where forecast oil strands (e.g. Sir Bani Yas Island)
+    for i in islands:
+        level = zone_level(i["share"])
+        amount_en, amount_ar = share_words(i["share"])
+        t_en, t_ar = plain_time(i["first_arrival"])
+        lines_en.append(f"• Shore of {i['name']} (not one of our zones): {level}. "
+                        f"{amount_en[0].upper() + amount_en[1:]} could wash up there; first oil could arrive {t_en}.")
+        lines_ar.append(f"• شاطئ {i['name_ar']} (خارج مناطقنا): {LEVEL_WORDS[level]}. "
+                        f"قد يصل {amount_ar} إلى الشاطئ هناك؛ أول وصول {t_ar}.")
 
     lines_en.append(f"How sure are we: {alert['confidence'].upper()}. {alert['plain_en'][0].upper() + alert['plain_en'][1:]}.")
     lines_ar.append(f"ما مدى تأكدنا: {SURE_AR[alert['confidence']]}. {alert['plain_ar']}.")
@@ -253,6 +311,7 @@ def build_caption(alert):
 
     lines_en.append("Tap ✅ if you can see oil, ❌ if you looked and saw none, or ❔ if you can't check.")
     lines_ar.append("اضغط ✅ إذا رأيت زيتاً، أو ❌ إذا بحثت ولم ترَ زيتاً، أو ❔ إذا لم تستطع التحقق.")
+    check_arabic_lines("\n".join(lines_ar))
     return "\n".join(lines_en) + "\n\n" + "\n".join(lines_ar)
 
 

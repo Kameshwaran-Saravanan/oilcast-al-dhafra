@@ -13,7 +13,7 @@
   "orbit": 28
  },
  "pass_covers_area": 1.0,
- "checked_utc": "2026-12-18T16:44Z",
+ "checked_utc": "2026-12-18T17:05Z",
  "wind": {
   "source": "Open-Meteo historical forecast (best-match models, not ERA5)",
   "min_ms": 3.0,
@@ -3810,6 +3810,13 @@
   }
  ],
  "patches_passing_all": 290,
- "result": "290 dark patch(es) pass all filters (UNCONFIRMED possible oil)",
- "alert_sent": true
+ "area_passing_all_km2": 414.5,
+ "calm_scene_guard": {
+  "max_patches": 20,
+  "max_km2": 100.0,
+  "triggered": true
+ },
+ "scene_status": "Sea too calm to judge: too many look-alikes",
+ "result": "Sea too calm to judge: too many look-alikes (290 dark patches, 414 km\u00b2, pass the filters; limit 20 patches or 100 km\u00b2). No alert",
+ "alert_sent": false
 }

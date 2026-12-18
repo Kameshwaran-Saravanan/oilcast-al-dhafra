@@ -14,6 +14,15 @@ Model: OpenDrift OpenOil (GENERIC MEDIUM CRUDE, 2000 particles). Forcing: wind (
 
 Share of oil reaching any zone: 49% within 48 h, 49% within 72 h, 50% within 96 h. The alert uses 72 h.
 
+## Island shores outside our zones
+
+Oil that strands on an island shore that is not in any zone (OpenDrift stopped the particle on land in its own land mask; the island is the nearest GSHHG coastline polygon).
+
+| Island shore (outside our zones) | Share within 48 h | Share within 72 h | Share within 96 h | Earliest stranding (UAE time) | Hours after image |
+|---|---|---|---|---|---|
+| Sir Bani Yas Island | 34% | 38% | 40% | 05 Dec 00:31 | 6 |
+| other small islands outside our zones | 2% | 3% | 5% | 05 Dec 04:31 | 10 |
+
 Confidence: Medium. Reason: slick not yet confirmed by another source.
 
 Times are UAE time (UTC+4). Zones are approximate boxes drawn by eye.

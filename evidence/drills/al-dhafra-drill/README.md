@@ -47,20 +47,39 @@ See [`risk.md`](risk.md) and [`drift_map.png`](drift_map.png).
 | Marawah reserve | 3% | 3% | 3% | 5 Dec 10:31 (16 h) |
 | Mirfa coast | 0% | 0% | 0% | not reached |
 
+Island shores outside our zones, where the oil strands:
+
+| Island shore | Within 48 h | Within 72 h | Within 96 h | First stranding (UAE time) |
+|---|---|---|---|---|
+| Sir Bani Yas Island | 34% | 38% | 40% | 5 Dec 00:31 (6 h) |
+| other small islands | 2% | 3% | 5% | 5 Dec 04:31 (10 h) |
+
 - The north-west wind pushes about half of the oil south-east, into the Shuweihat coast zone, within about a day.
-- Some oil beaches on the island in its path, at about 52.6°E 24.3°N, and a small share drifts east into Marawah.
+- Sir Bani Yas Island lies right in the oil's path. About 2 in 5 parts of the oil end up on its shore.
+  None of our zones covers this island, so the risk table alone would miss it.
+- A small share drifts east into the Marawah zone.
 - Mirfa is not reached in 96 h with this weather.
 - "Arrival" means oil entering our rough zone box. The box reaches several km out to sea, so this is not the moment oil reaches the shore.
+- "Stranding" means OpenDrift stopped the particle on land in its own land mask. We name the island from the GSHHG coastline polygon nearest to that point.
 - The two Umm Al Quwain zones also show up in risk.md, at 0%.
 - Confidence is MEDIUM. The wind was fine for radar, the forecast includes currents, but nobody has confirmed the slick. In a drill, nobody can.
+
+**The map** draws OpenDrift's own land mask, the same land the oil strands on, with the coastline on top
+of the oil dots. An earlier version used the GSHHG coastline in a pale colour, under the dots. The island was
+there but hard to see, so the ring of stranded oil looked like it was in open water.
 
 ## The alert
 
 [`alert.txt`](alert.txt) is the version 3 alert in English and Arabic. Its first line is
 "🧪 DRILL – hypothetical spill, not a real event", and the Arabic starts with
-"🧪 تمرين – تسرّب افتراضي، وليس حدثاً حقيقياً". It was sent to our Telegram test group on
-18 Dec 2026, alert ID `drill-al-dhafra-sent-20261218T1613Z`, with the map and the three answer buttons.
-The "next satellite check" line is the real next Sentinel-1 pass over the spot after 4 Dec (7 Dec).
+"🧪 تمرين – تسرّب افتراضي، وليس حدثاً حقيقياً".
+
+- **Sent on 18 Dec 2026** to our Telegram test group, as alert `drill-al-dhafra-sent-20261218T1613Z`.
+  That version had no island line and said "about 12 am" for the Shuweihat arrival.
+- **Now:** the files here come from a later dry run, which was not sent. The alert has a line for the
+  Sir Bani Yas shore. Times between 23:30 and 00:30 read "around midnight, night of 4–5 Dec".
+  The forecast numbers did not change.
+- The "next satellite check" line is the real next Sentinel-1 pass over the spot after 4 Dec (7 Dec).
 
 ## Run it again
 

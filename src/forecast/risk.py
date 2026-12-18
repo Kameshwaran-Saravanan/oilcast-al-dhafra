@@ -56,6 +56,76 @@ def zone_risk(result, zones, hours):
     return rows
 
 
+def island_shores(result, zones, hours_list, named_islands):
+    """
+    Oil that strands on an ISLAND shore outside all our zones (the zones only cover
+    our three Al Dhafra areas, not every island).
+
+    A particle has stranded when OpenDrift stopped tracking it before the end of the run
+    and its last position is on land in OpenDrift's own land mask. We then find the
+    nearest coastline polygon (GSHHG, high resolution): if that is the mainland, or the
+    stranding point is inside a zone, it is not counted here.
+
+    Returns one row per island group, biggest first:
+      {island, island_ar, share_<h>h for each window, n_particles, first_arrival, hours_to_arrival}
+    Islands in named_islands get their name; all others are added up as "other small islands".
+    """
+    import cartopy.feature as cfeature
+    from roaring_landmask import RoaringLandmask
+    from shapely import STRtree, points
+    from shapely.geometry import Point
+
+    lon, lat, times = result["lon"], result["lat"], result["times"]
+    n = lon.shape[0]
+    last = np.array([np.where(~np.isnan(row))[0][-1] for row in lon])  # last tracked hour
+    x = lon[np.arange(n), last].astype("f8")
+    y = lat[np.arange(n), last].astype("f8")
+    stranded = (last < lon.shape[1] - 1) & RoaringLandmask.new().contains_many(x, y)
+    for z in zones:
+        stranded &= ~contains_xy(z["geometry"], x, y)
+
+    west, south, east, north = np.nanmin(lon), np.nanmin(lat), np.nanmax(lon), np.nanmax(lat)
+    coast = list(cfeature.GSHHSFeature(scale="h").intersecting_geometries((west - 1, east + 1, south - 1, north + 1)))
+    mainland = max(coast, key=lambda g: g.area)
+    nearest = STRtree(coast).nearest(points(x, y))
+    names = {}
+    for name, info in named_islands.items():
+        for k, g in enumerate(coast):
+            if g.contains(Point(*info["inside_point"])):
+                names[k] = (name, info["name_ar"])
+
+    groups = {}
+    for p in np.where(stranded)[0]:
+        if coast[nearest[p]] is mainland:
+            continue
+        key = names.get(nearest[p], ("other small islands outside our zones", "جزر صغيرة أخرى خارج مناطقنا"))
+        groups.setdefault(key, []).append(p)
+
+    rows = []
+    for (name, name_ar), members in groups.items():
+        members = np.array(members)
+        first = times[int(last[members].min())]
+        row = {"island": name, "island_ar": name_ar, "n_particles": int(len(members)),
+               "first_arrival": first, "hours_to_arrival": round((first - times[0]).total_seconds() / 3600, 1)}
+        for h in hours_list:
+            row[f"share_{h}h"] = float((last[members] <= h).sum() / n)  # output is hourly: index = hours
+        rows.append(row)
+    return sorted(rows, key=lambda r: -r["n_particles"])
+
+
+def island_table_markdown(rows, hours_list):
+    """The island rows as a Markdown table (UAE time)."""
+    import datetime as dt
+    uae = dt.timezone(dt.timedelta(hours=4))
+    lines = ["| Island shore (outside our zones) | " + " | ".join(f"Share within {h} h" for h in hours_list)
+             + " | Earliest stranding (UAE time) | Hours after image |",
+             "|" + "---|" * (len(hours_list) + 3)]
+    for r in rows:
+        lines.append(f"| {r['island']} | " + " | ".join(pct(r[f'share_{h}h']) for h in hours_list)
+                     + f" | {r['first_arrival'].astimezone(uae):%d %b %H:%M} | {r['hours_to_arrival']:g} |")
+    return "\n".join(lines)
+
+
 def any_zone_share(result, zones, hours):
     """Share of particles that reach at least one zone (the alert's overall probability)."""
     lon, lat, times = result["lon"], result["lat"], result["times"]

@@ -86,9 +86,26 @@
    "hours_to_arrival": 16.0
   }
  },
+ "island_shores_outside_zones": {
+  "Sir Bani Yas Island": {
+   "share_48h": 0.341,
+   "share_72h": 0.383,
+   "share_96h": 0.405,
+   "first_stranding_uae": "2026-12-05 00:31",
+   "hours_to_arrival": 6.0
+  },
+  "other small islands outside our zones": {
+   "share_48h": 0.018,
+   "share_72h": 0.029,
+   "share_96h": 0.049,
+   "first_stranding_uae": "2026-12-05 04:31",
+   "hours_to_arrival": 10.0
+  }
+ },
+ "map_land": "OpenDrift's own land mask (roaring_landmask), the same land the particles strand on",
  "confidence": "Medium",
  "reason": "Reason: slick not yet confirmed by another source.",
  "next_pass_utc": "2026-12-07T02:23:13+00:00",
- "alert_id": "drill-al-dhafra-sent-20261218T1613Z",
- "alert_sent": true
+ "alert_id": "drill-al-dhafra-sent-20261218T1702Z",
+ "alert_sent": false
 }
