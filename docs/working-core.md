@@ -4,6 +4,8 @@
 
 Milestone 3 · Tatweer Hackathon Edition 2 · Track 1: Environment · Team Infra Nova
 
+**Demo video: LINK_TO_ADD**
+
 Test event: a real oil streak off Umm Al Quwain, seen by Sentinel-1 on 21 October 2026.
 
 ## Results at a glance
@@ -92,6 +94,33 @@ Tap ✅ if you can see oil, ❌ if you looked and saw none, or ❔ if you can't 
 
 </details>
 
+## Al Dhafra drill
+
+<img src="../evidence/drills/al-dhafra-drill/drift_map.png" width="720" alt="Drift forecast for a hypothetical drill spill off Al Dhafra">
+
+**Hypothetical, not a real event.** We moved the real 21 October slick outline, with the same shape and size, to open sea off
+Shuweihat. Then we drifted it with the real weather of 4 December 2026, the start of a north-west wind.
+
+| Where the oil goes | Within 48 h | Within 72 h | Within 96 h | First arrival (UAE time) |
+|---|---|---|---|---|
+| Shuweihat coast zone | 47% | 47% | 47% | 4 Dec 23:31 (5 h) |
+| Sir Bani Yas Island shore (not a zone) | 34% | 38% | 40% | 5 Dec 00:31 (6 h) |
+| Marawah reserve zone | 3% | 3% | 3% | 5 Dec 10:31 (16 h) |
+| Mirfa coast zone | 0% | 0% | 0% | not reached |
+
+Command: `python src/run_core.py --drill al-dhafra --dry-run` · [Drill evidence](../evidence/drills/al-dhafra-drill/)
+
+## Live check on new radar
+
+- We ran the detector on the newest Sentinel-1 pass over Ruwais, Mirfa and Marawah: 16 December 2026, 14:31 UTC.
+- The wind was light, 3 to 4 m/s, and 290 dark patches passed every filter. They were calm water over shallow banks
+north-east of Marawah, not oil.
+- Our first run sent an UNCONFIRMED message to the test group, which was a false alarm.
+- We added a **calm-scene guard**. If more than 20 patches, or more than 100 km², pass in one scene, the scene is marked
+"Sea too calm to judge: too many look-alikes" and no alert is sent. The re-run gives that result.
+
+Command: `python src/live_check.py --dry-run` · [Live-check evidence](../evidence/live/2026-12-16/) · [Lessons learned](lessons-learned.md)
+
 ## How it works
 
 | Step | What it does | Tool |
@@ -115,7 +144,9 @@ It is a rough match, not a proof. Some coastal dark patches may be calm water.
 
 ## Honest limits
 
-- One backtest event so far.
+- One real event, off Umm Al Quwain, and one hypothetical drill off Al Dhafra. The forecast has not been checked against real oil in Al Dhafra waters.
+- The drill alert in our Telegram group, sent on 18 December, is the older version. It has no Sir Bani Yas line and says "about 12 am". The files in the drill folder show the current version.
+- In light wind over shallow water the detector finds many look-alikes. The calm-scene guard stops the alert, but it would also hold back a real slick in a very calm scene.
 - Zones are broad and approximate. They do not mark exact facility locations.
 - The wind was light on 21 October, so the alert has low confidence.
 - The Arabic has not yet been checked by a native speaker.
@@ -127,6 +158,7 @@ It is a rough match, not a proof. Some coastal dark patches may be calm water.
 - [First look at the October 2026 spill](first-look.md)
 - [Backtests](../evidence/backtests/)
 - [Testing evidence](../evidence/testing/)
+- [Lessons learned](lessons-learned.md)
 - [Project README](../README.md)
 
 ---

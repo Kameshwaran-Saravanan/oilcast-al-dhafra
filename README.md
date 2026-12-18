@@ -1,96 +1,200 @@
 # OilCast Al Dhafra
 
-**An early warning for oil sheens that threaten Al Dhafra's desalination water intakes and the Marawah Marine Biosphere Reserve.**
+**Satellite radar spots possible oil at sea. A drift forecast shows where it goes. The safety team at each Al Dhafra coastal site gets a short English and Arabic alert saying whether oil may reach them, and when.**
 
-Built by **Team Infra Nova** for the **Tatweer Hackathon Edition 2, Track 1: Environment** ("Protecting Al Dhafra's water and nature").
+Team **Infra Nova** (Asmita Pal, Kameshwaran Saravanan) · Tatweer Hackathon Edition 2 · Track 1: Environment
 
-> Status: work in progress. Build phase: 1 to 19 December 2026.
+**Demo video: LINK_TO_ADD**
+
+| Judging criterion | Where to look |
+|---|---|
+| Working MVP | [How it works](#how-it-works) · [Try it](#try-it) · [Results](#results) |
+| Problem & fit | [The problem in Al Dhafra](#the-problem-in-al-dhafra) · [Who it is for](#who-it-is-for) · [Al Dhafra drill](evidence/drills/al-dhafra-drill/) |
+| Evidence from real users | [Tested with real people](#tested-with-real-people) |
+| Novelty | [How this differs from existing tools](#novelty-how-this-differs-from-existing-tools) |
+| Feasibility & impact | [Feasibility and impact](#feasibility-and-impact) |
 
 ---
 
-## The problem
+## The problem in Al Dhafra
 
-The Al Dhafra coast does two vital jobs:
+- **Drinking water.** Desalination plants on the Al Dhafra coast, around Mirfa and Shuweihat, draw in seawater through intakes. Oil that reaches an intake can force the plant to shut it down. Most of the UAE's drinking water comes from desalination.
+- **Nature.** The Marawah Marine Biosphere Reserve has seagrass, dugongs, turtles and mangroves. Sir Bani Yas Island, a wildlife reserve, lies offshore between Shuweihat and Marawah.
+- **Oil risk.** Tankers and the oil industry work in these waters, so oil can leak into the sea.
+- **Late warning.** Sites usually learn about oil when it arrives. Our two testers said they hear about it today from the news, or from an alarm in the control room.
 
-- **Drinking water.** Desalination plants on the coast, at Mirfa and Shuweihat, take in seawater and turn it into drinking water. More than 80% of the UAE's drinking water comes from desalination.
-- **Nature.** The Marawah Marine Biosphere Reserve is the largest marine protected area in the Gulf. It is home to dugongs, turtles, seagrass and mangroves.
+A satellite image only shows a dark patch on a map. It does not tell a site team whether the oil is heading their way, how soon, or how sure anyone is.
 
-Ships and the oil industry work in these waters, so oil can leak into the sea. If it drifts ashore, it can threaten the plants' seawater intakes and harm the reserve, and it is much harder to clean up once it reaches the coast.
+## Who it is for
 
-Satellites can already see oil, but a satellite image only shows a dark patch on a map. It does not tell the people at a specific plant or reserve **whether the oil is heading their way, how soon it could arrive, or how sure we are**.
+- **First:** site safety and HSE teams at coastal facilities on the Al Dhafra coast, such as desalination plants.
+- **Second contact:** the local environment authority, once someone confirms the oil.
 
-## What OilCast does
+We have no partnership with any company or authority, and no endorsement from one. Our testers gave feedback in a personal capacity.
 
-Think of it as a **weather forecast for oil**:
+## How it works
 
-1. **Spot.** Find likely oil (dark, smooth patches) in Sentinel-1 radar satellite images of the Al Dhafra coast. Radar works day and night and through cloud.
-2. **Forecast.** Predict where wind and currents will carry each patch over the next 48 to 72 hours.
-3. **Check who's at risk.** Compare the forecast with protection zones (the desalination intake areas, the Marawah reserve, Bu Tinah, the Mirfa mangroves) to estimate the chance and time of arrival.
-4. **Warn.** Send a short alert in English and Arabic by Telegram or email, with a map, an arrival time and a confidence level. The person who receives it marks the alert as *Confirm* or *False alarm*.
+| Step | What it does | Tools |
+|---|---|---|
+| 1. Detect | Finds dark patches in Sentinel-1 radar images. It masks land and sheltered lagoons, drops patches where the sea around them is just calm or the wind is out of range, and holds back the alert when a whole scene is too calm to judge. | Google Earth Engine, ERA5 wind |
+| 2. Forecast | Drifts 2,000 oil particles for 96 h with wind and ocean currents. | OpenDrift (OpenOil), ERA5 wind, Open-Meteo marine currents |
+| 3. Risk | Works out the share of oil reaching each zone within 48, 72 and 96 h, and the first arrival time. Zones are Shuweihat coast, Mirfa coast and Marawah reserve. It also reports oil stranding on island shores outside the zones, such as Sir Bani Yas. | Python, Shapely |
+| 4. Alert | Sends a short English and Arabic Telegram alert with a map. It covers what to do now, who to contact, when the next satellite check is, and three reply buttons. Every tap is logged without names. | Telegram Bot API |
 
-## Progress
+<img src="evidence/drills/al-dhafra-drill/drift_map.png" width="720" alt="Drift forecast for a hypothetical drill spill off Al Dhafra">
 
-- [x] Load Sentinel-1 images for the Al Dhafra coast (see the [first look](docs/first-look.md))
-- [ ] Detect dark patches, with filters for wind, size and shape
-- [ ] Cross-check with SkyTruth Cerulean detections
-- [ ] Drift forecast (OpenDrift / OpenOil)
-- [ ] Protection zones and arrival-time estimate
-- [ ] Telegram / email alerts
-- [ ] Dashboard (Streamlit)
-- [ ] Test on real past spills (October 2026)
-- [ ] Testing with at least 2 real users
+*The Al Dhafra drill: a **hypothetical** spill, a real slick outline moved off Shuweihat, drifted with the real weather of 4 December 2026. Not a real event.*
 
-## Repository layout
+## Try it
 
-```
-src/detect/     finding likely oil in satellite images
-src/forecast/   drift prediction
-src/alerts/     Telegram / email messages
-app/            Streamlit dashboard
-data/zones/     approximate protection zones (GeoJSON)
-data/raw/       downloaded data (not committed)
-notebooks/      experiments
-evidence/       test results, anonymised tester feedback, partnership proof
-docs/           what already exists, AI tools used, lessons learned, submission checklist
-```
-
-## Setup
+Setup:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env               # then fill in your own values
-python src/check_setup.py
+cp .env.example .env               # put your Earth Engine project ID and Telegram bot details here
+python src/check_setup.py          # checks packages and opens the Google Earth Engine login once
 ```
 
-You will need free accounts with:
-- **Google Earth Engine** (non-commercial use) and a Google Cloud project ID
-- **Copernicus Marine Service**, for ocean currents
-- a **Telegram bot** token, created through @BotFather
+You need:
+- a free **Google Earth Engine** account for non-commercial use, and a Google Cloud project ID (`EE_PROJECT`);
+- a **Telegram bot** token from @BotFather and a group chat ID, only to send alerts. Run `python src/alerts/telegram_alert.py --get-chat-id` to find the ID.
 
-Never commit your `.env` file or any keys.
+Copernicus Marine login is optional. Without it, currents come from the free Open-Meteo marine API.
+Never commit `.env`. It is in `.gitignore`.
 
-## Run it
+Run it. `--dry-run` does everything but only prints the alert:
 
 ```bash
-python src/run_core.py --event 2026-10-21 --dry-run   # replay the real 21 Oct 2026 spill (Umm Al Quwain)
+python src/run_core.py --event 2026-10-21 --dry-run   # replay the real 21 Oct 2026 spill off Umm Al Quwain
 python src/run_core.py --drill al-dhafra --dry-run    # HYPOTHETICAL drill spill off Al Dhafra
 python src/live_check.py --dry-run                    # detector on the newest Sentinel-1 pass over Al Dhafra
+python src/live_check.py --date 2026-12-16 --dry-run  # the 16 Dec 2026 live check
 ```
 
-Leave out `--dry-run` to send the Telegram message. The live check only sends one when a dark
-patch passes every filter, and labels it UNCONFIRMED.
+Leave out `--dry-run` to send the Telegram message. The live check sends one only when a dark patch
+passes every filter and the scene is not too calm, and labels it UNCONFIRMED.
 Results go to `evidence/backtests/`, `evidence/drills/` and `evidence/live/`.
 
-## Data and tools
+## Results
 
-- Copernicus Sentinel-1 radar images (ESA), through Google Earth Engine
-- Copernicus Marine Service (ocean currents)
-- Open-Meteo (wind)
-- OpenDrift / OpenOil (drift forecasting), from the Norwegian Meteorological Institute
-- SkyTruth Cerulean (second-opinion oil detections)
-- Protected Planet / WDPA (protected area boundaries)
+**1. Real event: a slick off Umm Al Quwain, 21 Oct 2026.** [Evidence](evidence/backtests/forecast-vs-radar-oct2026.md)
+- We drifted the radar-detected slick forward and compared it with the next radar pass, 84 h later.
+- With wind + currents, 34% of the dark coastal area had forecast oil within 3 km. Wind only reached 5%, and no drift reached 1%.
+- This is a rough match, not a proof: some coastal dark patches may be calm water.
+- On calm days before the spill, the calm-sea check removed 100% (15 Oct) and 89% (18 Oct) of the false dark patches. [Evidence](evidence/backtests/wind-filter-oct2026.md)
+
+**2. Al Dhafra drill, hypothetical.** [Evidence](evidence/drills/al-dhafra-drill/)
+The 21 Oct slick outline was moved to open sea off Shuweihat, with the same shape and size, and drifted with the real weather from 4 Dec 2026.
+
+| Where the oil goes | Within 48 h | Within 72 h | Within 96 h | First arrival (UAE time) |
+|---|---|---|---|---|
+| Shuweihat coast zone | 47% | 47% | 47% | 4 Dec 23:31 (5 h) |
+| Sir Bani Yas Island shore (not a zone) | 34% | 38% | 40% | 5 Dec 00:31 (6 h) |
+| Marawah reserve zone | 3% | 3% | 3% | 5 Dec 10:31 (16 h) |
+| Mirfa coast zone | 0% | 0% | 0% | not reached |
+
+**3. Live check on new radar, 16 Dec 2026.** [Evidence](evidence/live/2026-12-16/)
+- All 290 dark patches passed every filter. The wind was light, 3 to 4 m/s, and the patches were calm water over shallow banks north-east of Marawah.
+- Our first run sent an UNCONFIRMED message: a false alarm.
+- We added a **calm-scene guard**: more than 20 passing patches, or more than 100 km², means "Sea too calm to judge" and no alert.
+- See [lessons learned](docs/lessons-learned.md).
+
+## Tested with real people
+
+- Two UAE professionals outside the team tested alert version 2 on 14 December 2026. One works in water or electricity utility operations and one is an oil and gas engineer. Both have more than 10 years of experience.
+- Both agreed first that their anonymous answers may be published.
+- Both found where the oil was and saw that the system was not very sure. Clarity was 5/5 from both, usefulness 5/5 from both, and trust 5 and 4.
+- Both asked who to contact and what to do. We built alert version 3 from that, and sent it to the test group on 15 Dec. They have not re-rated version 3.
+- Details: [tester summary](evidence/testing/summary.md) · [all testing evidence](evidence/testing/) · [working core page](docs/working-core.md)
+
+## Novelty: how this differs from existing tools
+
+Oil detection from radar and oil drift forecasting both already exist:
+- **Detection services:** SkyTruth Cerulean is free and global. EMSA CleanSeaNet covers Europe. Commercial providers sell satellite oil-spill detection with alerts. The UAE has its own national monitoring.
+- **Drift models:** OpenDrift, which we use, NOAA GNOME, MEDSLIK-II, and commercial models such as OILMAP.
+
+Our difference is that we connect these into **one free, open pipeline for Al Dhafra**. It goes from radar detection, to a drift forecast, to named Al Dhafra sites, including island shores outside them, to a short bilingual alert. The alert has plain likelihood words, what to do now, who to contact, and reply buttons that record what people saw.
+We tuned it with real users, and it is honest about confidence: it says when the wind is light, when nobody has confirmed the oil, and when a scene is too calm to judge.
+Full comparison: [docs/existing-solutions.md](docs/existing-solutions.md).
+
+## Feasibility and impact
+
+**Who would run it:**
+- a site HSE team, for its own coastline;
+- or the environment authority, for the whole Al Dhafra coast, sending alerts to each site's team.
+
+**What it needs:**
+- one laptop or one small cloud machine;
+- Python and OpenDrift, which are open source;
+- free data: Copernicus Sentinel-1 radar, ERA5 wind and Open-Meteo currents.
+
+**Run time:** a drill or backtest forecast takes a few minutes. A live check takes about 25 minutes per scene, mostly waiting for Earth Engine.
+
+**Costs:**
+- The data and the software are free.
+- Google Earth Engine is free only for non-commercial use. Operational use would need a commercial Earth Engine licence, or moving the detector to the free Copernicus Data Space Ecosystem.
+- Telegram is free.
+
+**How often it can check.** We counted the Sentinel-1 passes over the Ruwais–Mirfa–Marawah area in Earth Engine:
+
+| Sentinel-1 passes over the Ruwais–Mirfa–Marawah area | 60 days, 20 Oct to 18 Dec 2026 |
+|---|---|
+| Passes that cover the whole area | 20 |
+| Average gap between passes | 3.0 days (longest 3.5 days) |
+| Times | alternating, about 06:20 and 18:30 UAE time |
+
+That is enough to catch a slick that drifts for days. It can miss oil that reaches the coast within hours of a spill, as in our drill. The newest pass in Earth Engine on 18 Dec was from 16 Dec.
+
+**Who benefits:**
+- plant operators, through earlier warning and time to protect intakes;
+- the people who rely on desalinated drinking water;
+- the Marawah and Sir Bani Yas reserves;
+- fishing communities whose grounds and catch oil can foul.
+
+## Changes since Milestone 3
+
+- **Alert version 3,** built from tester feedback: what to do now, who to contact by role, plain likelihood words, the next satellite check, and three reply buttons.
+- **Al Dhafra drill:** a hypothetical spill off Shuweihat, run with real 4 Dec weather (`--drill al-dhafra`).
+- **Island stranding** in the risk output. The drill shows about 40% of the oil on the Sir Bani Yas shore within 96 h, outside any zone. The drill map now draws OpenDrift's own land mask.
+- **Live check** on the newest radar: 16 Dec 2026 (`src/live_check.py`).
+- **Calm-scene guard,** after the 16 Dec false alarm.
+- **Midnight wording:** "around midnight, night of 4–5 Dec" instead of "about 12 am".
+- **Arabic line fix:** Arabic lines always start with an Arabic word, so they display right-to-left.
+
+## Honest limits
+
+- **One real event, one drill.** The only real event is off Umm Al Quwain, not Al Dhafra. The Al Dhafra result is a drill, not a real spill.
+- **Forecast not tested here.** The forecast has not been checked against real oil in Al Dhafra waters. The Umm Al Quwain check is a rough match.
+- **False alarms in light wind.** The detector gives false alarms in light wind over shallow water. The calm-scene guard is a blunt rule: it would also hold back a real slick in a very calm scene.
+- **Missing checks.** There is no shape filter and no SkyTruth Cerulean cross-check yet.
+- **Rough zones.** Zones are broad boxes drawn by eye, not official boundaries. No facility locations are used.
+- **Few testers.** We have only two testers, and they read version 2. Neither reads Arabic, and no native speaker has checked the Arabic yet.
+- **Revisit time.** A Sentinel-1 pass comes about every 3 days, and ERA5 wind arrives about 5 days late. For newer dates we use forecast-model wind and say so.
+- **Old drill alert.** The drill alert in our Telegram group, sent on 18 Dec, is the older version. It has no island line and says "about 12 am".
+- **Not built.** We did not build the Streamlit dashboard or email alerts.
+- **Earth Engine licence.** Operational use needs a commercial Earth Engine licence or a move to Copernicus Data Space.
+
+## AI tools used
+
+See [docs/ai-tools-used.md](docs/ai-tools-used.md).
+
+## Repository layout
+
+```
+src/run_core.py     one past event end to end, or a drill (--drill)
+src/live_check.py   detector on the newest Sentinel-1 pass over Al Dhafra
+src/drill.py        the hypothetical Al Dhafra drill
+src/detect/         finding likely oil in radar images, wind
+src/forecast/       drift forecast, risk check, forecast-vs-radar comparison
+src/alerts/         Telegram alert and button logging
+src/config.py       shared settings (zones, filters, drills, live-check area)
+data/zones/         approximate protection zones (GeoJSON)
+data/detections/    the 21 Oct 2026 slick outline
+evidence/           backtests, drill, live check, anonymous tester feedback
+docs/               working core, what already exists, lessons learned, AI tools used
+```
 
 ## Responsible use
 
@@ -100,8 +204,16 @@ Results go to `evidence/backtests/`, `evidence/drills/` and `evidence/live/`.
 
 ## Team
 
-- Asmita Pal (team leader)
-- Kameshwaran Saravanan
+Infra Nova: **Asmita Pal** (team leader) and **Kameshwaran Saravanan**.
+
+## Credits
+
+Contains modified Copernicus Sentinel data 2026, processed with Google Earth Engine.
+- Wind: ERA5 (Copernicus Climate Change Service) via Open-Meteo.
+- Currents: Open-Meteo marine API.
+- Drift: OpenDrift, Norwegian Meteorological Institute.
+- Coastline: GSHHG.
+- Land cover: ESA WorldCover.
 
 ## License
 
