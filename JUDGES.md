@@ -21,7 +21,7 @@ Team Infra Nova (Asmita Pal, Kameshwaran Saravanan) · Tatweer Hackathon Edition
 
 | Item | Detail |
 |---|---|
-| Demo video | LINK_TO_ADD |
+| Demo video | [Watch on YouTube](https://youtu.be/2ttpRYviev4) |
 | Run it | 2 commands, no accounts, about **5 min** ([section 3](#3-run-it-yourself)) |
 | Real result | Forecast matched the next radar pass: **34%** of the dark coastal area had forecast oil within 3 km, against **5%** for wind only |
 | Al Dhafra drill | Shuweihat coast **47%** within 48 h, first oil after about **5 h**; Sir Bani Yas Island about **40%** at 96 h |
@@ -34,9 +34,9 @@ Team Infra Nova (Asmita Pal, Kameshwaran Saravanan) · Tatweer Hackathon Edition
 
 ## 1. See it working
 
-**Demo video: LINK_TO_ADD**
+**Demo video: [watch on YouTube](https://youtu.be/2ttpRYviev4)**
 
-Slide walkthrough from real outputs: [docs/oilcast-demo.mp4](docs/oilcast-demo.mp4) (1 min 42 s).
+Slide walkthrough from real outputs: [watch on YouTube](https://youtu.be/2ttpRYviev4) · [video file](docs/oilcast-demo.mp4) · [script that builds it](scripts/make_demo_video.py) (1 min 42 s).
 
 > [!NOTE]
 > **Software only, no hardware.** OilCast runs on a laptop with free satellite and weather data.
