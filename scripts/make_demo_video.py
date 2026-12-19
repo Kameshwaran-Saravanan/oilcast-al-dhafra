@@ -174,12 +174,14 @@ def base(n, title, kicker=None):
     return img, d
 
 
-def place_image(canvas, path, box, caption=None, banner=None):
+def place_image(canvas, path, box, caption=None, banner=None, crop=None):
     """Fit an image inside box (x0,y0,x1,y1) with rounded frame, shadow and caption."""
     x0, y0, x1, y1 = box
     cap_h = 52 if caption else 0
     max_w, max_h = x1 - x0 - 28, y1 - y0 - 28 - cap_h
     im = Image.open(path).convert("RGB")
+    if crop:
+        im = im.crop(crop)
     s = min(max_w / im.width, max_h / im.height)
     im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
     fw, fh = im.width + 28, im.height + 28 + cap_h
@@ -296,10 +298,11 @@ def scene3():
 
 def scene4():
     img, d = base(4, "The alert, version 3", "What a site team receives")
-    place_image(img, IMG_ALERT, (1180, 200, 1820, 1002), caption="Telegram alert as received")
+    place_image(img, IMG_ALERT, (930, 196, 1820, 1004), crop=(0, 0, 992, 935),
+                caption="Telegram alert as received (English part; Arabic follows)")
     d = ImageDraw.Draw(img)
-    x, mw, y = 100, 1000, 240
-    y = para(d, x, y, "Plain English and Arabic, no jargon.", font("semibold", 40), mw)
+    x, mw, y = 100, 780, 240
+    y = para(d, x, y, "Plain English and Arabic, no jargon.", font("semibold", 38), mw)
     y += 30
     y = bullets(d, x, y, [
         "Where the oil is, which areas are at risk, and when it could arrive.",
@@ -307,14 +310,14 @@ def scene4():
         "\"What to do now\": 3 concrete steps.",
         "\"Who to contact\": site safety team first, then the environment authority.",
         "When the next satellite check is.",
-    ], font("regular", 32), mw, gap_after=14)
+    ], font("regular", 30), mw, gap_after=12)
     y += 18
     d.text((x, y), "One-tap replies, logged anonymously:", font=font("medium", 30), fill=MUTED)
     y += 54
     bx = x
     for label, col in [("I can see oil", EMERALD), ("No oil seen", RED), ("Can't check", MUTED)]:
-        bx, _ = badge(d, bx, y, label, col, font("semibold", 28))
-        bx += 18
+        bx, _ = badge(d, bx, y, label, col, font("semibold", 26))
+        bx += 14
     return img
 
 
