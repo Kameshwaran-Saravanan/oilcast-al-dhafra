@@ -36,7 +36,7 @@ Team Infra Nova (Asmita Pal, Kameshwaran Saravanan) · Tatweer Hackathon Edition
 
 **Demo video: [watch on YouTube](https://youtu.be/2ttpRYviev4)**
 
-Slide walkthrough from real outputs: [watch on YouTube](https://youtu.be/2ttpRYviev4) · [video file](docs/oilcast-demo.mp4) · [script that builds it](scripts/make_demo_video.py) (1 min 42 s).
+**Demo video: [watch on YouTube](https://youtu.be/2ttpRYviev4)** (1 min 42 s): a walkthrough built from the project's real outputs by [this script](scripts/make_demo_video.py).
 
 > [!NOTE]
 > **Software only, no hardware.** OilCast runs on a laptop with free satellite and weather data.
