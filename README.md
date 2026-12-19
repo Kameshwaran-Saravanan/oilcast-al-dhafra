@@ -15,8 +15,7 @@
 
 Team **Infra Nova** (Asmita Pal, Kameshwaran Saravanan) · Tatweer Hackathon Edition 2 · Track 1: Environment
 
-[Judges' guide](JUDGES.md) · **Demo video: LINK_TO_ADD** ([slide copy](docs/oilcast-demo.mp4)) · [Run it](#try-it) · [Results](#results)
-
+[Judges' guide](JUDGES.md) · **Demo video: [watch on YouTube](https://youtu.be/2ttpRYviev4)** · [Run it](#try-it) · [Results](#results)
 </div>
 
 > [!IMPORTANT]
