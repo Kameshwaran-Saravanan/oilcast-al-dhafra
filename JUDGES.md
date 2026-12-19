@@ -34,8 +34,6 @@ Team Infra Nova (Asmita Pal, Kameshwaran Saravanan) · Tatweer Hackathon Edition
 
 ## 1. See it working
 
-**Demo video: [watch on YouTube](https://youtu.be/2ttpRYviev4)**
-
 **Demo video: [watch on YouTube](https://youtu.be/2ttpRYviev4)** (1 min 42 s): a walkthrough built from the project's real outputs by [this script](scripts/make_demo_video.py).
 
 > [!NOTE]
