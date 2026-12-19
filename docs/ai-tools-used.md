@@ -13,4 +13,5 @@
 | Claude Code (Anthropic) | Final submission docs: rewriting the README by judging criterion, updating `docs/existing-solutions.md` and `docs/working-core.md`, counting Sentinel-1 passes over Al Dhafra in Earth Engine, and checking every link and image path. |
 | Claude Code (Anthropic) | Judge readiness: a clean-clone test of the two dry runs with no accounts, the fallback to the saved detection when Earth Engine is not available (`src/run_core.py`), a clear message in `src/live_check.py`, two missing packages in `requirements.txt`, and drafting `JUDGES.md`. |
 | Google Gemini / ChatGPT (AI video tools) | Demo video (YouTube): cinematic visuals generated with AI video tools (Google Gemini / ChatGPT), labelled 'Illustrative CGI' in the video. All numbers, captions and the alert text in it come from our real runs in this repo. The slide video docs/oilcast-demo.mp4 was rendered by scripts/make_demo_video.py from real repo images. |
+| Claude Code (Anthropic) | Visual polish of README.md and JUDGES.md: the banner script (`scripts/make_banner.py`), badges, callouts, collapsible sections and Mermaid colours. No facts or numbers were changed. |
 | | |

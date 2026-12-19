@@ -1,8 +1,21 @@
+<div align="center">
+
+<img src="docs/images/banner.png" width="100%" alt="OilCast Al Dhafra: satellite oil-spill early warning for Al Dhafra's coast">
+
 # OilCast Al Dhafra — Judges' Guide
+
+[![Track 1: Environment](https://img.shields.io/badge/Track%201-Environment-10B981)](#oilcast-al-dhafra--judges-guide)
+[![Tatweer Hackathon Ed. 2](https://img.shields.io/badge/Tatweer%20Hackathon-Ed.%202-0B132B)](#oilcast-al-dhafra--judges-guide)
+[![Python 3](https://img.shields.io/badge/Python-3-38BDF8?logo=python&logoColor=white)](requirements.txt)
+[![Sentinel-1 radar](https://img.shields.io/badge/Sentinel--1-radar-1E3A8A)](#2-how-it-works)
+[![OpenDrift](https://img.shields.io/badge/OpenDrift-OpenOil-F59E0B)](src/forecast/drift.py)
+[![License: MIT](https://img.shields.io/badge/License-MIT-64748B)](LICENSE)
 
 **Satellite radar spots possible oil at sea, a drift forecast shows where it goes, and the safety team at each Al Dhafra coastal site receives a short English and Arabic alert stating whether oil may reach them, and when.**
 
 Team Infra Nova (Asmita Pal, Kameshwaran Saravanan) · Tatweer Hackathon Edition 2 · Track 1: Environment
+
+</div>
 
 **At a glance**
 
@@ -25,7 +38,8 @@ Team Infra Nova (Asmita Pal, Kameshwaran Saravanan) · Tatweer Hackathon Edition
 
 Slide walkthrough from real outputs: [docs/oilcast-demo.mp4](docs/oilcast-demo.mp4) (1 min 42 s).
 
-OilCast is a software project with **no hardware**. It runs on a laptop with free satellite and weather data.
+> [!NOTE]
+> **Software only, no hardware.** OilCast runs on a laptop with free satellite and weather data.
 
 <table>
 <tr>
@@ -54,6 +68,15 @@ flowchart TD
     RISK --> AL["Alert builder<br/>English + Arabic, version 3"]
     AL --> TG["Telegram alert<br/>+ button-tap logger"]
     TG --> CSV["Evidence CSV<br/>evidence/testing/alert-responses.csv"]
+
+    classDef source fill:#0B132B,stroke:#38BDF8,color:#FFFFFF
+    classDef process fill:#38BDF8,stroke:#0B132B,color:#0B132B
+    classDef risk fill:#F59E0B,stroke:#0B132B,color:#0B132B
+    classDef output fill:#10B981,stroke:#0B132B,color:#0B132B
+    class S1,W source
+    class DET,GJ,OD process
+    class RISK risk
+    class AL,TG,CSV output
 ```
 
 <details><summary><b>Data files and key fields</b></summary>
@@ -73,18 +96,19 @@ flowchart TD
 
 ## 3. Run it yourself
 
-These two runs need **no accounts, no `.env` file and no Earth Engine login**. Internet access is needed only for the free Open-Meteo wind and current data.
-
-```bash
-git clone https://github.com/Kameshwaran-Saravanan/oilcast-al-dhafra.git
-cd oilcast-al-dhafra
-python3 -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-
-python src/run_core.py --event 2026-10-21 --skip-detect --dry-run   # real 21 Oct 2026 slick
-python src/run_core.py --drill al-dhafra --dry-run                  # HYPOTHETICAL Al Dhafra drill
-```
+> [!TIP]
+> These two runs need **no accounts, no `.env` file and no Earth Engine login**. Internet access is needed only for the free Open-Meteo wind and current data.
+>
+> ```bash
+> git clone https://github.com/Kameshwaran-Saravanan/oilcast-al-dhafra.git
+> cd oilcast-al-dhafra
+> python3 -m venv .venv
+> source .venv/bin/activate          # Windows: .venv\Scripts\activate
+> pip install -r requirements.txt
+>
+> python src/run_core.py --event 2026-10-21 --skip-detect --dry-run   # real 21 Oct 2026 slick
+> python src/run_core.py --drill al-dhafra --dry-run                  # HYPOTHETICAL Al Dhafra drill
+> ```
 
 **What you should see**
 
@@ -175,18 +199,18 @@ Radar oil detection and drift models already exist ([docs/existing-solutions.md]
 
 | Part | Status | Details and data source |
 |---|---|---|
-| 21 Oct 2026 slick | **Real** | Sentinel-1 radar detection via Earth Engine, saved in [data/detections/2026-10-21.geojson](data/detections/2026-10-21.geojson) |
-| Drift of the 21 Oct slick | **Real** | ERA5 wind and Open-Meteo marine currents for those dates |
-| 24 Oct comparison | **Real** | The next Sentinel-1 pass, 84 h later ([evidence](evidence/backtests/forecast-vs-radar-oct2026.md)) |
-| Al Dhafra drill | **Simulated** | Slick position simulated: the real 21 Oct slick shape, moved off Shuweihat; real weather of 4 Dec 2026 |
-| Live check | **Real** | The 16 Dec 2026 Sentinel-1C pass over Ruwais–Mirfa–Marawah |
-| Protection zones | **Approximate** | Broad boxes drawn by eye, not facility coordinates |
-| Telegram alerts | **Real** | Really sent, to the team's own test group only, labelled TEST, DRILL or UNCONFIRMED |
-| Tester feedback | **Real** | 2 people outside the team, anonymous, with consent ([summary](evidence/testing/summary.md)) |
-| YouTube demo video | **Illustration** | AI-generated visuals labelled Illustrative CGI; alert text and all numbers are real ([AI tools used](docs/ai-tools-used.md)) |
-| Slide walkthrough ([docs/oilcast-demo.mp4](docs/oilcast-demo.mp4)) | **Real** | Built from real outputs by [scripts/make_demo_video.py](scripts/make_demo_video.py) |
-| Connection to facilities | **None** | Not connected to any real facility or authority |
-| Arabic text | **Not yet checked** | No native speaker has reviewed it |
+| 21 Oct 2026 slick | 🟢 **Real** | Sentinel-1 radar detection via Earth Engine, saved in [data/detections/2026-10-21.geojson](data/detections/2026-10-21.geojson) |
+| Drift of the 21 Oct slick | 🟢 **Real** | ERA5 wind and Open-Meteo marine currents for those dates |
+| 24 Oct comparison | 🟢 **Real** | The next Sentinel-1 pass, 84 h later ([evidence](evidence/backtests/forecast-vs-radar-oct2026.md)) |
+| Al Dhafra drill | 🟡 **Simulated** | Slick position simulated: the real 21 Oct slick shape, moved off Shuweihat; real weather of 4 Dec 2026 |
+| Live check | 🟢 **Real** | The 16 Dec 2026 Sentinel-1C pass over Ruwais–Mirfa–Marawah |
+| Protection zones | 🟡 **Approximate** | Broad boxes drawn by eye, not facility coordinates |
+| Telegram alerts | 🟢 **Real** | Really sent, to the team's own test group only, labelled TEST, DRILL or UNCONFIRMED |
+| Tester feedback | 🟢 **Real** | 2 people outside the team, anonymous, with consent ([summary](evidence/testing/summary.md)) |
+| YouTube demo video | 🔵 **Illustration** | AI-generated visuals labelled Illustrative CGI; alert text and all numbers are real ([AI tools used](docs/ai-tools-used.md)) |
+| Slide walkthrough ([docs/oilcast-demo.mp4](docs/oilcast-demo.mp4)) | 🟢 **Real** | Built from real outputs by [scripts/make_demo_video.py](scripts/make_demo_video.py) |
+| Connection to facilities | ⚪ **None** | Not connected to any real facility or authority |
+| Arabic text | ⚪ **Not yet checked** | No native speaker has reviewed it |
 
 ---
 
