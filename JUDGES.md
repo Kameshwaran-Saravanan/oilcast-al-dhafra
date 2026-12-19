@@ -1,29 +1,48 @@
-# OilCast Al Dhafra: for judges
+# OilCast Al Dhafra — Judges' Guide
 
-Satellite radar spots possible oil at sea, a drift forecast shows where it goes, and the safety team at each Al Dhafra coastal site gets a short English and Arabic alert saying whether oil may reach them, and when.
+**Satellite radar spots possible oil at sea, a drift forecast shows where it goes, and the safety team at each Al Dhafra coastal site receives a short English and Arabic alert stating whether oil may reach them, and when.**
 
-Team **Infra Nova** (Asmita Pal, Kameshwaran Saravanan) · Tatweer Hackathon Edition 2 · Track 1: Environment
+Team Infra Nova (Asmita Pal, Kameshwaran Saravanan) · Tatweer Hackathon Edition 2 · Track 1: Environment
 
-**Contents:** [Watch it work](#watch-it-work) · [How it works](#how-it-works) · [Run it yourself](#run-it-yourself-about-5-minutes) · [Technical notes](#technical-notes) · [What is new](#what-is-new-and-where-to-see-it) · [Real or simulated](#what-is-real-and-what-is-simulated) · [Work history](#work-history)
+**At a glance**
+
+| Item | Detail |
+|---|---|
+| Demo video | LINK_TO_ADD |
+| Run it | 2 commands, no accounts, about **5 min** ([section 3](#3-run-it-yourself)) |
+| Real result | Forecast matched the next radar pass: **34%** of the dark coastal area had forecast oil within 3 km, against **5%** for wind only |
+| Al Dhafra drill | Shuweihat coast **47%** within 48 h, first oil after about **5 h**; Sir Bani Yas Island about **40%** at 96 h |
+| Real users | 2 UAE professionals; clarity and usefulness rated **5/5** by both |
+| Hardware | None: software only, runs on a laptop |
+
+**Contents:** [1. See it working](#1-see-it-working) · [2. How it works](#2-how-it-works) · [3. Run it yourself](#3-run-it-yourself) · [4. Technical notes](#4-technical-notes) · [5. What is new](#5-what-is-new-and-where-to-see-it) · [6. Real or simulated](#6-what-is-real-and-what-is-simulated) · [7. Work history](#7-work-history)
 
 ---
 
-## Watch it work
+## 1. See it working
 
 **Demo video: LINK_TO_ADD**
 
-Slide walkthrough from real outputs: [docs/oilcast-demo.mp4](docs/oilcast-demo.mp4) (1 min 42 s, silent, 4.5 MB).
+Slide walkthrough from real outputs: [docs/oilcast-demo.mp4](docs/oilcast-demo.mp4) (1 min 42 s).
 
-This is a software project: there is **no hardware**. Everything runs on a laptop with free satellite and weather data.
+OilCast is a software project with **no hardware**. It runs on a laptop with free satellite and weather data.
 
-| | |
-|---|---|
-| <img src="docs/images/alert-telegram.png" width="300" alt="Version 3 alert as received in Telegram"> | <img src="docs/images/drift_map.png" width="420" alt="72 h drift forecast of the real 21 Oct 2026 slick"> |
-| The version 3 alert as received in our Telegram test group, with three reply buttons. | 72 h drift forecast of the **real** slick that Sentinel-1 saw off Umm Al Quwain on 21 Oct 2026. |
-| <img src="evidence/drills/al-dhafra-drill/drift_map.png" width="420" alt="Al Dhafra drill drift map"> | <img src="evidence/live/2026-12-16/quicklook.png" width="420" alt="Live check of the 16 Dec 2026 Sentinel-1 pass"> |
-| Al Dhafra **drill**: the same slick shape moved off Shuweihat, drifted with the real weather of 4 Dec 2026. About 40% strands on Sir Bani Yas Island. | Live check on the real 16 Dec 2026 Sentinel-1C pass. The calm-scene guard judged it "Sea too calm to judge", so no alert was sent. |
+<table>
+<tr>
+<td align="center" width="50%"><img src="docs/images/alert-telegram.png" width="400" alt="Version 3 alert as received in Telegram"><br><b>Real alert in Telegram</b><br>Version 3, as received in the team's test group, with three reply buttons.</td>
+<td align="center" width="50%"><img src="docs/images/drift_map.png" width="400" alt="72 h drift forecast of the real 21 Oct 2026 slick"><br><b>Backtest, 21 Oct 2026</b><br>72 h drift forecast of the <b>real</b> slick seen by Sentinel-1 off Umm Al Quwain.</td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="evidence/drills/al-dhafra-drill/drift_map.png" width="400" alt="Al Dhafra drill drift map"><br><b>Al Dhafra drill</b><br>The same slick shape moved off Shuweihat, drifted with the real weather of 4 Dec 2026. About <b>40%</b> strands on Sir Bani Yas Island.</td>
+<td align="center" width="50%"><img src="evidence/live/2026-12-16/quicklook.png" width="400" alt="Live check of the 16 Dec 2026 Sentinel-1 pass"><br><b>Live check, 16 Dec 2026</b><br>Real Sentinel-1C pass. The calm-scene guard judged it "Sea too calm to judge", so no alert was sent.</td>
+</tr>
+</table>
 
-## How it works
+---
+
+## 2. How it works
+
+Data flows from radar detection to drift forecast, risk check and bilingual alert, and button replies are logged as evidence.
 
 ```mermaid
 flowchart TD
@@ -37,6 +56,8 @@ flowchart TD
     TG --> CSV["Evidence CSV<br/>evidence/testing/alert-responses.csv"]
 ```
 
+<details><summary><b>Data files and key fields</b></summary>
+
 | File | What it is | Key fields |
 |---|---|---|
 | [data/detections/2026-10-21.geojson](data/detections/2026-10-21.geojson) | Slick outline from the real detection (one polygon) | `date`, `image_time_utc`, `satellite`, `wind_era5_ms`, `wind_class` (low / normal), `sea_background_db`, `area_km2`, `length_km`, `status` |
@@ -46,9 +67,13 @@ flowchart TD
 | `alert.txt` ([backtest](evidence/backtests/2026-10-21/alert.txt), [drill](evidence/drills/al-dhafra-drill/alert.txt)) | The exact alert text, English then Arabic | Places at risk with LIKELY / POSSIBLE / UNLIKELY, how sure we are, what to do now, who to contact, next satellite check |
 | [evidence/testing/alert-responses.csv](evidence/testing/alert-responses.csv) | Log of reply-button taps | `time_utc`, `alert_id`, `answer`, `tester` (anonymous, such as `tester-1`) |
 
-## Run it yourself (about 5 minutes)
+</details>
 
-These two runs need **no accounts, no `.env` file and no Earth Engine login**. They only need internet access to download the free Open-Meteo wind and current data.
+---
+
+## 3. Run it yourself
+
+These two runs need **no accounts, no `.env` file and no Earth Engine login**. Internet access is needed only for the free Open-Meteo wind and current data.
 
 ```bash
 git clone https://github.com/Kameshwaran-Saravanan/oilcast-al-dhafra.git
@@ -63,11 +88,14 @@ python src/run_core.py --drill al-dhafra --dry-run                  # HYPOTHETIC
 
 **What you should see**
 
-- **Backtest:** `reusing the saved detection data/detections/2026-10-21.geojson`, then OpenDrift runs 2,000 particles. Next comes a risk table: Umm Al Quwain coast 46% / 56% / 57% within 48 / 72 / 96 h, and the first oil at the Naqa'a area on 23 Oct around 19:14 UAE time. Last, the full English + Arabic alert is printed with `NOT sent (dry run)`.
-- **Drill:** `0 of 4000 points on land` (the moved slick is fully at sea). The risk table shows Shuweihat coast 47% with first oil after 5 h, Marawah reserve 3%, Mirfa 0%, and an island table with Sir Bani Yas 34% / 38% / 40%. The drill alert starts with `🧪 DRILL – hypothetical spill, not a real event`.
-- Outputs are written to `evidence/backtests/2026-10-21/` and `evidence/drills/al-dhafra-drill/` (map, `risk.md`, `alert.txt`, `summary.json`). These overwrite the committed copies. Without Earth Engine, the "Next satellite check" line is left out of the alert. Run `git checkout -- evidence` to restore the committed files.
+- **Backtest:** the saved detection is reused, OpenDrift runs **2,000** particles, and the risk table shows the Umm Al Quwain coast at **46% / 56% / 57%** within 48 / 72 / 96 h, with first oil at the Naqa'a area on 23 Oct around **19:14** UAE time. The English + Arabic alert is printed with `NOT sent (dry run)`.
+- **Drill:** `0 of 4000 points on land`. Shuweihat coast **47%** with first oil after **5 h**, Marawah reserve **3%**, Mirfa **0%**, Sir Bani Yas **34% / 38% / 40%**. The alert starts with `🧪 DRILL – hypothetical spill, not a real event`.
 
-**How long it takes.** Tested on 19 Dec 2026 in a fresh clone with an empty home folder (no `.env`, no Earth Engine login), on macOS with Python 3.14:
+Runs overwrite the committed outputs in `evidence/`; `git checkout -- evidence` restores them. Without Earth Engine, the "Next satellite check" line is left out of the alert.
+
+<details><summary><b>Measured run times</b></summary>
+
+Tested on 19 Dec 2026 in a fresh clone with an empty home folder (no `.env`, no Earth Engine login), on macOS with Python 3.14.
 
 | Step | Time |
 |---|---|
@@ -76,7 +104,9 @@ python src/run_core.py --drill al-dhafra --dry-run                  # HYPOTHETIC
 | Backtest run, after that | 32 s |
 | Drill run | 40 s |
 
-**What needs our accounts, and why**
+</details>
+
+<details><summary><b>What needs our accounts, and why</b></summary>
 
 | Part | Needs | Why | Without it |
 |---|---|---|---|
@@ -85,9 +115,13 @@ python src/run_core.py --drill al-dhafra --dry-run                  # HYPOTHETIC
 | Sending the alert | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | It posts to a Telegram group | The alert text is printed instead, even without `--dry-run` |
 | Copernicus Marine currents | optional login | Finer ocean currents | Open-Meteo marine currents are used (free, no key) |
 
-## Technical notes
+</details>
 
-**Main files in `src/`**
+---
+
+## 4. Technical notes
+
+<details><summary><b>Main source files</b></summary>
 
 | File | What it does |
 |---|---|
@@ -106,20 +140,26 @@ python src/run_core.py --drill al-dhafra --dry-run                  # HYPOTHETIC
 | [alerts/telegram_alert.py](src/alerts/telegram_alert.py) | Builds the bilingual alert, sends it, and logs button taps anonymously |
 | [check_setup.py](src/check_setup.py) | Checks packages and the Earth Engine login |
 
+</details>
+
 **Key rules and numbers**
 
-- **Dark patch:** a sea pixel at least **3 dB darker** than the mean of the sea **within 3 km**, at 50 m pixels, in a patch of **≥ 20 pixels**.
-- **Calm-sea check:** if the median VV of the open sea in a **4 km** ring around a patch is darker than **−27 dB**, the sea is calm there and the patch is dropped.
-- **Wind (ERA5):** below **2 m/s** or above **12 m/s** → dropped; **2 to 3 m/s** → kept but "low confidence"; **3 to 12 m/s** → normal.
-- **Calm-scene guard:** more than **20** passing patches, or more than **100 km²**, in one scene → "Sea too calm to judge", no alert.
-- **Forecast:** OpenDrift OpenOil, generic medium crude, **2,000 particles**, **96 h**, 15 min time step, fixed random seed (repeatable).
-- **Alert words:** **LIKELY** if ≥ 30% of the oil reaches a place, **POSSIBLE** 5 to 30%, **UNLIKELY** under 5%. The alert uses the 72 h window.
+| Rule | Value |
+|---|---|
+| Dark patch | Sea pixel at least **3 dB darker** than the mean of the sea **within 3 km**, at 50 m pixels, in a patch of **≥ 20 pixels** |
+| Calm-sea check | Patch dropped if the median VV of the open sea in a **4 km** ring is darker than **−27 dB** |
+| Wind (ERA5) | Below **2 m/s** or above **12 m/s**: dropped. **2 to 3 m/s**: kept, low confidence. **3 to 12 m/s**: normal |
+| Calm-scene guard | More than **20** passing patches, or more than **100 km²**, in one scene: "Sea too calm to judge", no alert |
+| Forecast | OpenDrift OpenOil, generic medium crude, **2,000 particles**, **96 h**, 15 min time step, fixed random seed (repeatable) |
+| Alert words | **LIKELY** ≥ 30% of the oil reaches a place; **POSSIBLE** 5 to 30%; **UNLIKELY** under 5%. The alert uses the 72 h window |
 
 **Backtests:** [calm-sea and wind filter, Oct 2026](evidence/backtests/wind-filter-oct2026.md) · [forecast vs the next radar pass](evidence/backtests/forecast-vs-radar-oct2026.md) · [all evidence](evidence/README.md)
 
-## What is new, and where to see it
+---
 
-Radar oil detection and drift models already exist (see [docs/existing-solutions.md](docs/existing-solutions.md)). What we add is the chain from radar to a named Al Dhafra site, plus these pieces:
+## 5. What is new, and where to see it
+
+Radar oil detection and drift models already exist ([docs/existing-solutions.md](docs/existing-solutions.md)); OilCast adds the chain from radar to a named Al Dhafra site, plus these pieces:
 
 | What | Where in the code | Where to see it working |
 |---|---|---|
@@ -129,25 +169,30 @@ Radar oil detection and drift models already exist (see [docs/existing-solutions
 | **Bilingual plain-language alert** with action steps, contacts and the next satellite check | [`build_caption()`](src/alerts/telegram_alert.py#L230) in src/alerts/telegram_alert.py | [alert.txt](evidence/drills/al-dhafra-drill/alert.txt), [Telegram screenshot](docs/images/alert-telegram.png) |
 | **Reply-button logging:** "I can see oil / No oil seen / Can't check", stored without names | [`buttons()`](src/alerts/telegram_alert.py#L327), [`anonymous_tester()`](src/alerts/telegram_alert.py#L369), [`log_response()`](src/alerts/telegram_alert.py#L381) and [`listen()`](src/alerts/telegram_alert.py#L391) in src/alerts/telegram_alert.py | [alert-responses.csv](evidence/testing/alert-responses.csv) |
 
-## What is real and what is simulated
+---
 
-| Part | Real / Simulated | Data source |
+## 6. What is real and what is simulated
+
+| Part | Status | Details and data source |
 |---|---|---|
-| 21 Oct 2026 slick | **Real** detection | Sentinel-1 radar via Earth Engine, saved in [data/detections/2026-10-21.geojson](data/detections/2026-10-21.geojson) |
-| Drift of the 21 Oct slick | **Real** weather | ERA5 wind and Open-Meteo marine currents for those dates |
-| 24 Oct comparison | **Real** radar | The next Sentinel-1 pass, 84 h later ([evidence](evidence/backtests/forecast-vs-radar-oct2026.md)) |
-| Al Dhafra drill | **Simulated** slick position | The real 21 Oct slick shape, moved off Shuweihat; **real** weather of 4 Dec 2026 |
+| 21 Oct 2026 slick | **Real** | Sentinel-1 radar detection via Earth Engine, saved in [data/detections/2026-10-21.geojson](data/detections/2026-10-21.geojson) |
+| Drift of the 21 Oct slick | **Real** | ERA5 wind and Open-Meteo marine currents for those dates |
+| 24 Oct comparison | **Real** | The next Sentinel-1 pass, 84 h later ([evidence](evidence/backtests/forecast-vs-radar-oct2026.md)) |
+| Al Dhafra drill | **Simulated** | Slick position simulated: the real 21 Oct slick shape, moved off Shuweihat; real weather of 4 Dec 2026 |
 | Live check | **Real** | The 16 Dec 2026 Sentinel-1C pass over Ruwais–Mirfa–Marawah |
-| Protection zones | **Approximate** | Broad boxes drawn by eye, **not** facility coordinates |
-| Telegram alerts | **Really sent** | To our own test group only, labelled TEST, DRILL or UNCONFIRMED |
+| Protection zones | **Approximate** | Broad boxes drawn by eye, not facility coordinates |
+| Telegram alerts | **Real** | Really sent, to the team's own test group only, labelled TEST, DRILL or UNCONFIRMED |
 | Tester feedback | **Real** | 2 people outside the team, anonymous, with consent ([summary](evidence/testing/summary.md)) |
-| Demo video | YouTube video: visuals are **AI-generated illustration** (labelled Illustrative CGI); alert text and all numbers are **real**. docs/oilcast-demo.mp4: slides built from **real** outputs. | YouTube visuals: AI video tools ([docs/ai-tools-used.md](docs/ai-tools-used.md)). Slides: [scripts/make_demo_video.py](scripts/make_demo_video.py) from the images in this repo |
+| YouTube demo video | **Illustration** | AI-generated visuals labelled Illustrative CGI; alert text and all numbers are real ([AI tools used](docs/ai-tools-used.md)) |
+| Slide walkthrough ([docs/oilcast-demo.mp4](docs/oilcast-demo.mp4)) | **Real** | Built from real outputs by [scripts/make_demo_video.py](scripts/make_demo_video.py) |
 | Connection to facilities | **None** | Not connected to any real facility or authority |
 | Arabic text | **Not yet checked** | No native speaker has reviewed it |
 
-## Work history
+---
 
-All code was written during the hackathon (1 to 19 Dec 2026). The commits are by registered team members.
+## 7. Work history
+
+All code was written during the hackathon (1 to 19 Dec 2026). All commits are by registered team members.
 
 | Date | Milestone |
 |---|---|
@@ -158,6 +203,6 @@ All code was written during the hackathon (1 to 19 Dec 2026). The commits are by
 | 18 Dec 2026 | Al Dhafra drill, live check on new radar, island stranding, calm-scene guard |
 | 19 Dec 2026 | Final submission: README, this page, demo video, judge-runnable dry runs |
 
-Full history: https://github.com/Kameshwaran-Saravanan/oilcast-al-dhafra/commits/main
+Full history: [commits on main](https://github.com/Kameshwaran-Saravanan/oilcast-al-dhafra/commits/main)
 
-More: [README.md](README.md) · [docs/working-core.md](docs/working-core.md) · [docs/lessons-learned.md](docs/lessons-learned.md) · [docs/ai-tools-used.md](docs/ai-tools-used.md)
+**Further reading:** [README.md](README.md) · [docs/working-core.md](docs/working-core.md) · [docs/lessons-learned.md](docs/lessons-learned.md) · [docs/ai-tools-used.md](docs/ai-tools-used.md)

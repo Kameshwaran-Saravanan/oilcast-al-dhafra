@@ -68,7 +68,7 @@ Never commit `.env`. It is in `.gitignore`.
 
 **No accounts?** The first two commands below work with no `.env` and no Earth Engine login, with internet only for the free
 Open-Meteo data. Without Earth Engine, `run_core.py` reuses the saved real detection in `data/detections/`
-(the same as `--skip-detect`). Without a Telegram token, the alert is printed instead of sent. See [JUDGES.md](JUDGES.md#run-it-yourself-about-5-minutes).
+(the same as `--skip-detect`). Without a Telegram token, the alert is printed instead of sent. See [JUDGES.md](JUDGES.md#3-run-it-yourself).
 
 Run it. `--dry-run` does everything but only prints the alert:
 
