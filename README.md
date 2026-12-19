@@ -57,10 +57,10 @@ We have no partnership with any company or authority, and no endorsement from on
 
 | Step | What it does | Tools |
 |---|---|---|
-| 1. Detect | Finds dark patches in Sentinel-1 radar images. It masks land and sheltered lagoons, drops patches where the sea around them is just calm or the wind is out of range, and holds back the alert when a whole scene is too calm to judge. | Google Earth Engine, ERA5 wind |
-| 2. Forecast | Drifts 2,000 oil particles for 96 h with wind and ocean currents. | OpenDrift (OpenOil), ERA5 wind, Open-Meteo marine currents |
-| 3. Risk | Works out the share of oil reaching each zone within 48, 72 and 96 h, and the first arrival time. Zones are Shuweihat coast, Mirfa coast and Marawah reserve. It also reports oil stranding on island shores outside the zones, such as Sir Bani Yas. | Python, Shapely |
-| 4. Alert | Sends a short English and Arabic Telegram alert with a map. It covers what to do now, who to contact, when the next satellite check is, and three reply buttons. Every tap is logged without names. | Telegram Bot API |
+| 1.&nbsp;Detect | Finds dark patches in Sentinel-1 radar images. It masks land and sheltered lagoons, drops patches where the sea around them is just calm or the wind is out of range, and holds back the alert when a whole scene is too calm to judge. | Google Earth Engine, ERA5 wind |
+| 2.&nbsp;Forecast | Drifts 2,000 oil particles for 96 h with wind and ocean currents. | OpenDrift (OpenOil), ERA5 wind, Open-Meteo marine currents |
+| 3.&nbsp;Risk | Works out the share of oil reaching each zone within 48, 72 and 96 h, and the first arrival time. Zones are Shuweihat coast, Mirfa coast and Marawah reserve. It also reports oil stranding on island shores outside the zones, such as Sir Bani Yas. | Python, Shapely |
+| 4.&nbsp;Alert | Sends a short English and Arabic Telegram alert with a map. It covers what to do now, who to contact, when the next satellite check is, and three reply buttons. Every tap is logged without names. | Telegram Bot API |
 
 The full data-flow diagram is in [JUDGES.md](JUDGES.md#2-how-it-works).
 
