@@ -19,7 +19,7 @@ Team **Infra Nova** (Asmita Pal, Kameshwaran Saravanan) · Tatweer Hackathon Edi
 </div>
 
 > [!IMPORTANT]
-> **Judges: start here → [JUDGES.md](JUDGES.md)**: proof it works, how to run it in 5 minutes, and what is real vs simulated.
+> **Judges: start here → [JUDGES.md](JUDGES.md)**: proof it works, how to run it in 5 minutes and what is real vs simulated.
 
 <details><summary><b>Where to find each judging criterion</b></summary>
 
