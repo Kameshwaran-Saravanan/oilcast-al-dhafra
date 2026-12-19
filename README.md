@@ -1,10 +1,12 @@
 # OilCast Al Dhafra
 
+**Judges: start here → [JUDGES.md](JUDGES.md)**
+
 **Satellite radar spots possible oil at sea. A drift forecast shows where it goes. The safety team at each Al Dhafra coastal site gets a short English and Arabic alert saying whether oil may reach them, and when.**
 
 Team **Infra Nova** (Asmita Pal, Kameshwaran Saravanan) · Tatweer Hackathon Edition 2 · Track 1: Environment
 
-**Demo video: LINK_TO_ADD**
+**Demo video: LINK_TO_ADD** · copy in the repo: [docs/oilcast-demo.mp4](docs/oilcast-demo.mp4)
 
 | Judging criterion | Where to look |
 |---|---|
@@ -64,10 +66,15 @@ You need:
 Copernicus Marine login is optional. Without it, currents come from the free Open-Meteo marine API.
 Never commit `.env`. It is in `.gitignore`.
 
+**No accounts?** The first two commands below work with no `.env` and no Earth Engine login, with internet only for the free
+Open-Meteo data. Without Earth Engine, `run_core.py` reuses the saved real detection in `data/detections/`
+(the same as `--skip-detect`). Without a Telegram token, the alert is printed instead of sent. See [JUDGES.md](JUDGES.md#run-it-yourself-about-5-minutes).
+
 Run it. `--dry-run` does everything but only prints the alert:
 
 ```bash
-python src/run_core.py --event 2026-10-21 --dry-run   # replay the real 21 Oct 2026 spill off Umm Al Quwain
+python src/run_core.py --event 2026-10-21 --skip-detect --dry-run   # replay the real 21 Oct 2026 spill (saved detection)
+python src/run_core.py --event 2026-10-21 --dry-run   # same, but re-detects the slick in Earth Engine
 python src/run_core.py --drill al-dhafra --dry-run    # HYPOTHETICAL drill spill off Al Dhafra
 python src/live_check.py --dry-run                    # detector on the newest Sentinel-1 pass over Al Dhafra
 python src/live_check.py --date 2026-12-16 --dry-run  # the 16 Dec 2026 live check
@@ -190,6 +197,7 @@ src/detect/         finding likely oil in radar images, wind
 src/forecast/       drift forecast, risk check, forecast-vs-radar comparison
 src/alerts/         Telegram alert and button logging
 src/config.py       shared settings (zones, filters, drills, live-check area)
+scripts/            make_demo_video.py: builds docs/oilcast-demo.mp4 from the images in this repo
 data/zones/         approximate protection zones (GeoJSON)
 data/detections/    the 21 Oct 2026 slick outline
 evidence/           backtests, drill, live check, anonymous tester feedback

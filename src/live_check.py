@@ -182,7 +182,13 @@ def main():
     args = parser.parse_args()
 
     load_dotenv(os.path.join(ROOT, ".env"))
-    ee.Initialize(project=os.getenv("EE_PROJECT"))
+    try:  # the live check searches new radar images, so it cannot run without Earth Engine
+        ee.Initialize(project=os.getenv("EE_PROJECT"))
+    except Exception as error:
+        sys.exit(f"The live check needs a Google Earth Engine login and EE_PROJECT in .env ({type(error).__name__}).\n"
+                 "Its saved results are in evidence/live/. Without Earth Engine, try:\n"
+                 "  python src/run_core.py --event 2026-10-21 --dry-run\n"
+                 "  python src/run_core.py --drill al-dhafra --dry-run")
     from detect.detector import detect_pass
     from detect.first_look import radar_in_db
 

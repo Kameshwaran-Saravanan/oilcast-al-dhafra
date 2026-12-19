@@ -52,6 +52,22 @@ def km_to_coast(point, box):
     return degrees * 111.32 * math.cos(math.radians(point.y))  # roughly: 1° ≈ 100 km here
 
 
+def earth_engine_ready():
+    """
+    Try to log in to Google Earth Engine. True if it worked, False if not
+    (for example on a judge's computer with no Earth Engine account or no EE_PROJECT).
+    Without Earth Engine we cannot search new radar images, but everything after
+    detection (forecast, risk, alert) still runs from the saved slick outline.
+    """
+    try:
+        import ee
+        ee.Initialize(project=os.getenv("EE_PROJECT"))
+        return True
+    except Exception as error:
+        print(f"   Earth Engine not available ({type(error).__name__}): no account login or no EE_PROJECT in .env.")
+        return False
+
+
 def next_pass(outline, after):
     """
     Time (UTC) of the next Sentinel-1 image that covers the slick after `after`,
@@ -68,7 +84,8 @@ def next_pass(outline, after):
         first = images.sort("system:time_start").first().get("system:time_start").getInfo()
         return dt.datetime.fromtimestamp(first / 1000, dt.timezone.utc)
     except Exception as error:  # no Earth Engine: leave the line out of the alert
-        print(f"   next satellite pass not found ({type(error).__name__})")
+        print(f"   next satellite pass not looked up: needs Earth Engine ({type(error).__name__}). "
+              "The alert leaves out the 'Next satellite check' line.")
         return None
 
 
@@ -135,7 +152,8 @@ def main():
     which.add_argument("--event", choices=sorted(EVENTS), help="event date, e.g. 2026-10-21")
     which.add_argument("--drill", choices=sorted(DRILLS), help="a HYPOTHETICAL spill, e.g. al-dhafra (see src/drill.py)")
     parser.add_argument("--dry-run", action="store_true", help="do everything but only print the alert")
-    parser.add_argument("--skip-detect", action="store_true", help="reuse the saved slick outline (no Earth Engine)")
+    parser.add_argument("--skip-detect", action="store_true",
+                        help="reuse the saved slick outline (no Earth Engine; also used automatically without Earth Engine)")
     args = parser.parse_args()
 
     load_dotenv(os.path.join(ROOT, ".env"))
@@ -149,10 +167,15 @@ def main():
     outline_path = os.path.join(ROOT, "data", "detections", f"{date}.geojson")
 
     print(f"1) Spot: Sentinel-1 on {date}")
-    if args.skip_detect and os.path.exists(outline_path):
+    # Detection needs Earth Engine. With --skip-detect, or when Earth Engine is not
+    # available, reuse the outline saved by the real detection (committed in data/detections/).
+    use_saved = args.skip_detect or not earth_engine_ready()
+    if use_saved and os.path.exists(outline_path):
         props = json.load(open(outline_path))["features"][0]["properties"]
         when = dt.datetime.fromisoformat(props["image_time_utc"]).replace(tzinfo=dt.timezone.utc)
-        print(f"   reusing {os.path.relpath(outline_path)}")
+        print(f"   reusing the saved detection {os.path.relpath(outline_path)} (no new Earth Engine search)")
+    elif use_saved:
+        sys.exit(f"No saved detection at {os.path.relpath(outline_path)} and no Earth Engine: cannot run.")
     else:
         when, props = step_detect(date, event, outline_path)
 

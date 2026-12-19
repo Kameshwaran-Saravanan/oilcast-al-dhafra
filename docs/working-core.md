@@ -6,6 +6,8 @@ Milestone 3 · Tatweer Hackathon Edition 2 · Track 1: Environment · Team Infra
 
 **Demo video: LINK_TO_ADD**
 
+**Judges: start here → [JUDGES.md](../JUDGES.md)**, with a 5-minute run that needs no accounts.
+
 Test event: a real oil streak off Umm Al Quwain, seen by Sentinel-1 on 21 October 2026.
 
 ## Results at a glance

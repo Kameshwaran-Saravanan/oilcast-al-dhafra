@@ -14,6 +14,8 @@ netCDF4
 requests
 copernicusmarine
 opendrift
+cartopy            # coastline (GSHHG) for distances and maps
+roaring-landmask   # OpenDrift's land mask, used by the drill sea check
 
 # Dashboard
 streamlit
