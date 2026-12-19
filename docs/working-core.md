@@ -4,7 +4,7 @@
 
 Milestone 3 · Tatweer Hackathon Edition 2 · Track 1: Environment · Team Infra Nova
 
-**Demo video: LINK_TO_ADD**
+**Demo video: [watch on YouTube](https://youtu.be/2ttpRYviev4)**
 
 **Judges: start here → [JUDGES.md](../JUDGES.md)**, with a 5-minute run that needs no accounts.
 
