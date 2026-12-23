@@ -38,6 +38,8 @@ Team Infra Nova (Asmita Pal, Kameshwaran Saravanan) · Tatweer Hackathon Edition
 
 **Cinematic overview: [watch on YouTube](https://youtu.be/3n0S0AXQx2Y)** (1 min, 4K): AI-generated visuals labelled Illustrative CGI; all numbers and the alert text come from the real runs.
 
+*Both videos were made before 23 Dec and show alert v3. Alert v4 (pushed 23 Dec) adds the arrival time as the first line; see "Changes since 19 December".*
+
 > [!NOTE]
 > **Software only, no hardware.** OilCast runs on a laptop with free satellite and weather data.
 
