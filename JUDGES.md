@@ -190,8 +190,8 @@ Radar oil detection and drift models already exist ([docs/existing-solutions.md]
 | **Calm-sea check:** the radar itself tells us when the sea is too calm to trust a dark patch | [`detect_pass()`](src/detect/detector.py#L87) in src/detect/detector.py; the ring check in [`step_detect()`](src/run_core.py#L93) in src/run_core.py | [Wind-filter backtest](evidence/backtests/wind-filter-oct2026.md): removed 100% (15 Oct) and 89% (18 Oct) of false patches |
 | **Calm-scene guard:** no alert when a whole scene is full of look-alikes | [the check in `main()`](src/live_check.py#L225) in src/live_check.py, limits in [src/config.py](src/config.py#L76) | [Live check, 16 Dec 2026](evidence/live/2026-12-16/) |
 | **Risk to named sites,** with first-arrival time and island stranding | [`zone_risk()`](src/forecast/risk.py#L28) and [`island_shores()`](src/forecast/risk.py#L59) in src/forecast/risk.py | [Drill risk table](evidence/drills/al-dhafra-drill/risk.md) |
-| **Bilingual plain-language alert** with action steps, contacts and the next satellite check | [`build_caption()`](src/alerts/telegram_alert.py#L230) in src/alerts/telegram_alert.py | [alert.txt](evidence/drills/al-dhafra-drill/alert.txt), [Telegram screenshot](docs/images/alert-telegram.png) |
-| **Reply-button logging:** "I can see oil / No oil seen / Can't check", stored without names | [`buttons()`](src/alerts/telegram_alert.py#L327), [`anonymous_tester()`](src/alerts/telegram_alert.py#L369), [`log_response()`](src/alerts/telegram_alert.py#L381) and [`listen()`](src/alerts/telegram_alert.py#L391) in src/alerts/telegram_alert.py | [alert-responses.csv](evidence/testing/alert-responses.csv) |
+| **Bilingual plain-language alert** with action steps, contacts and the next satellite check | [`build_caption()`](src/alerts/telegram_alert.py#L267) in src/alerts/telegram_alert.py | [alert.txt](evidence/drills/al-dhafra-drill/alert.txt), [Telegram screenshot](docs/images/alert-telegram.png) |
+| **Reply-button logging:** "I can see oil / No oil seen / Can't check", stored without names | [`buttons()`](src/alerts/telegram_alert.py#L369), [`anonymous_tester()`](src/alerts/telegram_alert.py#L411), [`log_response()`](src/alerts/telegram_alert.py#L423) and [`listen()`](src/alerts/telegram_alert.py#L433) in src/alerts/telegram_alert.py | [alert-responses.csv](evidence/testing/alert-responses.csv) |
 
 ---
 
@@ -216,7 +216,7 @@ Radar oil detection and drift models already exist ([docs/existing-solutions.md]
 
 ## 7. Work history
 
-All code was written during the hackathon (1 to 19 Dec 2026). All commits are by registered team members.
+All code was written during the hackathon (1 to 19 Dec 2026), except the small changes in section 8, made after the final for the top-10 demo. All commits are by registered team members.
 
 | Date | Milestone |
 |---|---|
@@ -226,7 +226,28 @@ All code was written during the hackathon (1 to 19 Dec 2026). All commits are by
 | 15 Dec 2026 | Milestone 3: tester answers, alert version 3, [working core page](docs/working-core.md) |
 | 18 Dec 2026 | Al Dhafra drill, live check on new radar, island stranding, calm-scene guard |
 | 19 Dec 2026 | Final submission: README, this page, demo video, judge-runnable dry runs |
+| 23 Dec 2026 | After the final, for the top-10 demo: alert version 4 and routine live checks ([section 8](#8-changes-since-19-december)) |
 
 Full history: [commits on main](https://github.com/Kameshwaran-Saravanan/oilcast-al-dhafra/commits/main)
 
 **Further reading:** [README.md](README.md) · [docs/working-core.md](docs/working-core.md) · [docs/lessons-learned.md](docs/lessons-learned.md) · [docs/ai-tools-used.md](docs/ai-tools-used.md)
+
+---
+
+## 8. Changes since 19 December
+
+Made after the final submission, for the top-10 live demo. No forecast numbers or backtest results changed.
+
+| Change | Why | Where to see it |
+|---|---|---|
+| **Alert version 4: arrival time first.** One line right under the title, in English and Arabic: oil already near a zone plus the next zone's first arrival, or else the earliest first arrival | Both testers missed the arrival time: they answered "next 3 days". Version 3 still had the time inside the list of areas | [alert-v4.txt](evidence/testing/alert-v4.txt), [`first_arrival_line()`](src/alerts/telegram_alert.py#L230) |
+| **Routine live checks** on every Sentinel-1 pass over Al Dhafra, 16 to 22 Dec 2026: **3 passes checked** | Show the system on real, current radar, not only past events | [Live-check table](evidence/live/README.md): all three "too calm to judge", no likely oil, no alert sent |
+| **Measured run time** of the full 21 Oct replay with `--skip-detect`, forecast to Telegram alert | Show it is fast enough to be useful | **25.5 seconds** on our laptop, 23 Dec 2026, v4 alert sent to the test group |
+
+The new top line:
+
+> 21 Oct: ⏰ Oil is already near the Umm Al Quwain coast. Naqa'a desalination area (approx.): first oil could arrive 23 Oct, about 7 pm UAE time.
+>
+> Drill: ⏰ First oil could reach Shuweihat coast: around midnight, night of 4–5 Dec (UAE time)
+
+The message sent to the Telegram test group on 23 Dec used an earlier wording of this line. The final wording above was checked with a dry run only.

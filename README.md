@@ -261,6 +261,19 @@ That is enough to catch a slick that drifts for days. It can miss oil that reach
 - **Midnight wording:** "around midnight, night of 4–5 Dec" instead of "about 12 am".
 - **Arabic line fix:** Arabic lines always start with an Arabic word, so they display right-to-left.
 
+## Changes since 19 December
+
+Made after the final submission, for the top-10 live demo. No forecast numbers or backtest results changed.
+
+- **Alert version 4: arrival time first.** Both testers missed the arrival time: they answered "next 3 days", the forecast window. Version 3 still had the time inside the list of areas. Version 4 adds one line right under the title, in English and Arabic. If oil is already near a zone, it says so and gives the next zone's first arrival. Otherwise it gives the earliest first arrival among all zones. [Alert v4 text](evidence/testing/alert-v4.txt)
+  > 21 Oct: ⏰ Oil is already near the Umm Al Quwain coast. Naqa'a desalination area (approx.): first oil could arrive 23 Oct, about 7 pm UAE time.
+  >
+  > Drill: ⏰ First oil could reach Shuweihat coast: around midnight, night of 4–5 Dec (UAE time)
+
+  The message sent to the Telegram test group on 23 Dec used an earlier wording of this line. The final wording above was checked with a dry run only.
+- **Routine live checks.** We ran the live check on every Sentinel-1 pass over Al Dhafra from 16 to 22 Dec 2026: **3 passes checked**. All three were "too calm to judge", with no likely oil and no alert sent. [Live-check table](evidence/live/README.md)
+- **Measured run time.** The full 21 Oct replay with `--skip-detect`, from forecast to the v4 alert sent to Telegram, took **25.5 seconds** on our laptop on 23 Dec 2026. Each live check took about 4 to 7 minutes, mostly waiting for Earth Engine.
+
 ---
 
 ## Honest limits
