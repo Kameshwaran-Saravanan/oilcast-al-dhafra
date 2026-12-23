@@ -54,3 +54,5 @@ Quotes are short and have typos fixed; the exact words are in the CSV. In Telegr
 | When will we know more? | "Next satellite check:" with the time of the next Sentinel-1 image of the slick, from the Earth Engine catalogue (24 Oct, about 6 pm UAE time). |
 
 Still to do: make the arrival time stand out (finding 2), and get a native Arabic speaker to check the text (finding 7).
+
+**Update, 23 December 2026: alert version 4** answers finding 2. A new line right under the title gives the arrival time first. If oil is already near a zone, it says so and adds the next zone's first arrival, for example "⏰ Oil is already near the Umm Al Quwain coast. Naqa'a desalination area (approx.): first oil could arrive 23 Oct, about 7 pm UAE time." Otherwise it gives the earliest first arrival among all zones. A first wording of this line was sent to the test group on 23 Dec; the final wording was checked with a dry run only. Text: [`alert-v4.txt`](alert-v4.txt). The testers have not re-rated it yet.

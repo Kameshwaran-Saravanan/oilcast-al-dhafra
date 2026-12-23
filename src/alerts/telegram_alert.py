@@ -227,9 +227,47 @@ def check_arabic_lines(text):
         raise ValueError("Arabic line starts with Latin text or a number: " + " | ".join(bad))
 
 
+def first_arrival_line(alert):
+    """
+    Alert version 4: the arrival time comes first, on one line right under the title.
+
+    - If oil is already inside one or more zones at the image time:
+        "⏰ Oil is already near the Umm Al Quwain coast." and, if another zone is reached
+        later, on the same line: " Naqa'a desalination area (approx.): first oil could
+        arrive 23 Oct, about 7 pm UAE time."
+    - Otherwise, the earliest first arrival among all zones:
+        "⏰ First oil could reach Shuweihat coast: 5 Dec, about 1 am UAE time"
+    Times use plain_time(), so 23:30 to 00:30 reads "around midnight, night of 4–5 Dec".
+    Island shores outside our zones are not counted. Returns (None, None) when no zone is reached.
+    """
+    reached = [z for z in alert["zones"] if z["share"] > 0 and z.get("first_arrival")]
+    if not reached:
+        return None, None
+    already = [z for z in reached if z["first_arrival"] <= alert["start"]]  # oil inside at the image time
+    later = sorted([z for z in reached if z["first_arrival"] > alert["start"]], key=lambda z: z["first_arrival"])
+
+    if not already:  # nothing there yet: the earliest arrival
+        first = later[0]
+        t_en, t_ar = plain_time(first["first_arrival"])
+        return (f"⏰ First oil could reach {first['name']}: {t_en}",
+                f"⏰ قد يصل أول زيت إلى {first['name_ar']}: {t_ar}")
+
+    # Oil already near a zone. "the Umm Al Quwain coast": add "coast" only if the name lacks it.
+    names_en = [z["name"] if "coast" in z["name"].lower() else f"{z['name']} coast" for z in already]
+    en = f"⏰ Oil is already near the {' and the '.join(names_en)}."
+    ar = f"⏰ الزيت موجود بالفعل قرب {' و'.join(z['name_ar'] for z in already)}."
+    if later:  # the next zone the oil could reach
+        nxt = later[0]
+        t_en, t_ar = plain_time(nxt["first_arrival"])
+        en += f" {nxt['name']}: first oil could arrive {t_en}."
+        ar += f" {nxt['name_ar']}: أول وصول {t_ar}."
+    return en, ar
+
+
 def build_caption(alert):
     """
-    Plain-words English + Arabic alert (must fit Telegram's 1024-character photo caption).
+    Plain-words English + Arabic alert, version 4 (arrival time first). If it is longer
+    than Telegram's 1024-character photo caption, send_alert() sends it as two messages.
     Everything comes from the results; nothing about the event is written in here.
     `alert` is a dict with:
       label, label_ar, start (image time), length_km, km_off, coast_en, coast_ar,
@@ -244,16 +282,20 @@ def build_caption(alert):
     length = max(5, round(alert["length_km"] / 5) * 5)  # "about 40 km"
     off = round(alert["km_off"])
 
-    lines_en = [
-        f"{icon} {alert['label']}",
-        f"Possible oil at sea: a long, thin patch of possible oil, about {length} km long, "
-        f"about {off} km off the {alert['coast_en']} coast (see map).",
-    ]
-    lines_ar = [
-        f"{icon} {alert['label_ar']}",
-        f"زيت محتمل في البحر: بقعة طويلة ورفيعة طولها نحو {length} كم، "
-        f"على بعد نحو {off} كم من ساحل {alert['coast_ar']} (انظر الخريطة).",
-    ]
+    lines_en = [f"{icon} {alert['label']}"]
+    lines_ar = [f"{icon} {alert['label_ar']}"]
+
+    # Version 4: the arrival time comes first, right under the title, because both
+    # testers missed it when it sat inside the list of areas.
+    first_en, first_ar = first_arrival_line(alert)
+    if first_en:
+        lines_en.append(first_en)
+        lines_ar.append(first_ar)
+
+    lines_en.append(f"Possible oil at sea: a long, thin patch of possible oil, about {length} km long, "
+                    f"about {off} km off the {alert['coast_en']} coast (see map).")
+    lines_ar.append(f"زيت محتمل في البحر: بقعة طويلة ورفيعة طولها نحو {length} كم، "
+                    f"على بعد نحو {off} كم من ساحل {alert['coast_ar']} (انظر الخريطة).")
 
     at_risk = sorted([z for z in alert["zones"] if z["share"] > 0], key=lambda z: -z["share"])
     islands = [i for i in alert.get("islands", []) if i["share"] > 0]
