@@ -1,0 +1,377 @@
+{
+ "area_box": [
+  52.6,
+  23.95,
+  53.75,
+  24.6
+ ],
+ "pass": {
+  "date": "2026-12-19",
+  "time": "02:22",
+  "satellite": "Sentinel-1C",
+  "direction": "DESCENDING",
+  "orbit": 64
+ },
+ "pass_covers_area": 1.003,
+ "checked_utc": "2026-12-23T06:52Z",
+ "wind": {
+  "source": "Open-Meteo historical forecast (best-match models, not ERA5)",
+  "min_ms": 3.5,
+  "mean_ms": 6.0,
+  "max_ms": 8.0
+ },
+ "filters": {
+  "calm_sea_db": -27.0,
+  "calm_sea_radius_m": 4000,
+  "wind_drop_below_ms": 2.0,
+  "wind_low_below_ms": 3.0,
+  "wind_max_ms": 12.0,
+  "not_implemented": [
+   "shape filter",
+   "SkyTruth Cerulean cross-check"
+  ]
+ },
+ "dark_area_km2": {
+  "km2_before": 4.5,
+  "km2_after_lagoons": 3.46,
+  "km2_after_calm": 3.36,
+  "km2_final": 3.36
+ },
+ "patches_after_pixel_filters": [
+  {
+   "centre_lon_lat": [
+    53.73,
+    24.42
+   ],
+   "area_km2": 0.14,
+   "length_km": 1.7,
+   "sea_background_db": -13.8,
+   "wind_ms": 7.4,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    53.61,
+    24.44
+   ],
+   "area_km2": 0.07,
+   "length_km": 0.6,
+   "sea_background_db": -14.2,
+   "wind_ms": 7.5,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    53.59,
+    24.44
+   ],
+   "area_km2": 0.07,
+   "length_km": 0.8,
+   "sea_background_db": -14.4,
+   "wind_ms": 7.6,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    53.53,
+    24.45
+   ],
+   "area_km2": 0.06,
+   "length_km": 0.7,
+   "sea_background_db": -14.9,
+   "wind_ms": 7.7,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    53.51,
+    24.46
+   ],
+   "area_km2": 0.08,
+   "length_km": 0.8,
+   "sea_background_db": -14.9,
+   "wind_ms": 7.8,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    53.49,
+    24.46
+   ],
+   "area_km2": 0.1,
+   "length_km": 1.0,
+   "sea_background_db": -15.2,
+   "wind_ms": 7.8,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    53.45,
+    24.47
+   ],
+   "area_km2": 0.07,
+   "length_km": 0.7,
+   "sea_background_db": -15.3,
+   "wind_ms": 7.7,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    53.46,
+    24.46
+   ],
+   "area_km2": 0.08,
+   "length_km": 0.7,
+   "sea_background_db": -15.2,
+   "wind_ms": 7.7,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    53.42,
+    24.33
+   ],
+   "area_km2": 0.37,
+   "length_km": 1.5,
+   "sea_background_db": -16.3,
+   "wind_ms": 6.9,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    53.41,
+    24.33
+   ],
+   "area_km2": 0.12,
+   "length_km": 0.6,
+   "sea_background_db": -16.4,
+   "wind_ms": 6.8,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    53.4,
+    24.23
+   ],
+   "area_km2": 0.68,
+   "length_km": 1.7,
+   "sea_background_db": -16.1,
+   "wind_ms": 6.5,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    53.38,
+    24.48
+   ],
+   "area_km2": 0.11,
+   "length_km": 0.9,
+   "sea_background_db": -16.1,
+   "wind_ms": 7.5,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    53.36,
+    24.48
+   ],
+   "area_km2": 0.06,
+   "length_km": 0.7,
+   "sea_background_db": -16.1,
+   "wind_ms": 7.4,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    53.33,
+    24.49
+   ],
+   "area_km2": 0.05,
+   "length_km": 0.6,
+   "sea_background_db": -15.9,
+   "wind_ms": 7.4,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    53.31,
+    24.1
+   ],
+   "area_km2": 0.21,
+   "length_km": 0.7,
+   "sea_background_db": -15.9,
+   "wind_ms": 4.6,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    53.26,
+    24.13
+   ],
+   "area_km2": 0.44,
+   "length_km": 1.6,
+   "sea_background_db": -16.4,
+   "wind_ms": 4.9,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    53.24,
+    24.11
+   ],
+   "area_km2": 1.65,
+   "length_km": 3.2,
+   "sea_background_db": -16.6,
+   "wind_ms": 4.6,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    53.09,
+    24.32
+   ],
+   "area_km2": 0.09,
+   "length_km": 0.4,
+   "sea_background_db": -16.9,
+   "wind_ms": 5.9,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    52.96,
+    24.5
+   ],
+   "area_km2": 0.41,
+   "length_km": 1.1,
+   "sea_background_db": -16.8,
+   "wind_ms": 7.2,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    52.91,
+    24.56
+   ],
+   "area_km2": 0.06,
+   "length_km": 0.7,
+   "sea_background_db": -16.9,
+   "wind_ms": 7.2,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    52.77,
+    24.58
+   ],
+   "area_km2": 0.06,
+   "length_km": 0.9,
+   "sea_background_db": -16.3,
+   "wind_ms": 7.8,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    52.7,
+    24.17
+   ],
+   "area_km2": 0.19,
+   "length_km": 0.8,
+   "sea_background_db": -17.6,
+   "wind_ms": 5.1,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    52.7,
+    24.59
+   ],
+   "area_km2": 0.12,
+   "length_km": 0.7,
+   "sea_background_db": -16.7,
+   "wind_ms": 7.8,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    52.7,
+    24.15
+   ],
+   "area_km2": 0.32,
+   "length_km": 0.9,
+   "sea_background_db": -17.4,
+   "wind_ms": 5.1,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  },
+  {
+   "centre_lon_lat": [
+    52.65,
+    24.35
+   ],
+   "area_km2": 0.09,
+   "length_km": 0.5,
+   "sea_background_db": -17.3,
+   "wind_ms": 6.3,
+   "wind_class": "normal",
+   "passes_all": true,
+   "why_dropped": null
+  }
+ ],
+ "patches_passing_all": 25,
+ "area_passing_all_km2": 5.7,
+ "calm_scene_guard": {
+  "max_patches": 20,
+  "max_km2": 100.0,
+  "triggered": true
+ },
+ "scene_status": "Sea too calm to judge: too many look-alikes",
+ "result": "Sea too calm to judge: too many look-alikes (25 dark patches, 6 km\u00b2, pass the filters; limit 20 patches or 100 km\u00b2). No alert",
+ "alert_sent": false
+}
